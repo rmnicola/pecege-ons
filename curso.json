@@ -125,10 +125,42 @@
     },
     {
       "slug": "2026-11-05-engenharia-de-dados",
+      "pasta": "apresentacoes/2026-11-05-engenharia-de-dados",
       "data": "2026-11-05",
       "horario": "09h–12h · Zoom",
       "titulo": "Introdução à Engenharia de Dados",
-      "subtitulo": "Versionamento e Ambientes"
+      "subtitulo": "Versionamento e Ambientes",
+      "proposito": "Fazer o mesmo código rodar do mesmo jeito em qualquer máquina, com várias pessoas trabalhando nele.",
+      "objetivos": [
+        "Reconhecer as peças por trás do playground: Git, GitHub, contêineres, Compose e automação.",
+        "Versionar um projeto com Git: status, add, commit, diff, log e restore.",
+        "Trabalhar com outra pessoa pelo GitHub: push, pull, conflito, branch e pull request.",
+        "Isolar as bibliotecas de um projeto num ambiente virtual e reconhecer seus limites.",
+        "Fixar o ambiente inteiro numa imagem com um Dockerfile e rodar contêineres.",
+        "Trocar um docker run comprido por um compose.yaml.",
+        "Organizar um repositório com .gitignore e README.",
+        "Diferenciar rodar na própria máquina de publicar na nuvem, e ver o GitHub Actions publicar o site a cada push."
+      ],
+      "apresentacao": "dist/index.html",
+      "antes": [
+        {
+          "rotulo": "Crie uma conta no GitHub",
+          "link": "https://github.com/signup",
+          "tipo": "cadastro"
+        }
+      ],
+      "apoio": [
+        {
+          "rotulo": "Git e GitHub",
+          "link": "git/",
+          "tipo": "passo a passo"
+        },
+        {
+          "rotulo": "Docker e Compose",
+          "link": "docker/",
+          "tipo": "passo a passo"
+        }
+      ]
     }
   ]
 }

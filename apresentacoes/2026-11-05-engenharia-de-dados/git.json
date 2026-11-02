@@ -1,0 +1,470 @@
+{
+  "titulo": "Git e GitHub",
+  "variantes": [
+    {
+      "id": "simplificada",
+      "rotulo": "Simplificada"
+    },
+    {
+      "id": "estendida",
+      "rotulo": "Estendida"
+    }
+  ],
+  "resumo": {
+    "simplificada": "Para acompanhar a aula, na máquina virtual e fora do playground: um programa Python de duas linhas, versões guardadas, o GitHub, uma colega, um conflito e uma branch. **A colega também é você:** a pasta `~/colega` faz o papel do computador dela. Onde aparecer `SEU-USUARIO`, use o seu usuário do [GitHub](https://github.com/signup).",
+    "estendida": "A mesma história, contada passo a passo, para refazer com calma depois da aula. Você começa um programa de boas-vindas, aprende a guardar, comparar, desfazer e visitar versões antigas, publica no GitHub, recebe uma colega no projeto, resolve um conflito com ela e termina com uma branch e um pull request. **A colega também é você:** a pasta `~/colega` faz o papel do computador dela. Onde aparecer `SEU-USUARIO`, use o seu usuário do [GitHub](https://github.com/signup)."
+  },
+  "passos": [
+    {
+      "titulo": "Antes · Apresente-se ao Git",
+      "texto": [
+        "Cada commit leva nome e e-mail. Use o e-mail da sua conta no GitHub."
+      ],
+      "comandos": "git config --global user.name \"Seu Nome\"\ngit config --global user.email \"seu-email@exemplo.com\"\ngit config --global init.defaultBranch main\ngit config --global pull.rebase false"
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Antes · Conecte a máquina ao GitHub",
+      "texto": [
+        "Crie uma chave SSH (**Enter** nas perguntas) e mostre a parte pública:"
+      ],
+      "comandos": "ssh-keygen -t ed25519 -C \"seu-email@exemplo.com\"\ncat ~/.ssh/id_ed25519.pub",
+      "depois": [
+        "Copie a linha que começa em `ssh-ed25519` e cole em GitHub → **Settings** → **SSH and GPG keys** → **New SSH key**.",
+        "Teste com `ssh -T git@github.com` (responda `yes`): a resposta começa com `Hi SEU-USUARIO!`."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Antes · Crie uma chave SSH para o GitHub",
+      "texto": [
+        "A chave prova ao GitHub que a máquina é sua, sem senha a cada `git push`. Pressione **Enter** nas perguntas."
+      ],
+      "comandos": "ssh-keygen -t ed25519 -C \"seu-email@exemplo.com\"\ncat ~/.ssh/id_ed25519.pub",
+      "depois": [
+        "Copie a linha inteira que começa em `ssh-ed25519`.",
+        "No GitHub: foto do perfil → **Settings** → **SSH and GPG keys** → **New SSH key**. Cole e salve."
+      ],
+      "aviso": "Se aparecer `Overwrite (y/n)?`, responda `n`: a máquina já tem uma chave."
+    },
+    {
+      "so": "estendida",
+      "titulo": "Antes · Teste a conexão",
+      "texto": [
+        "Na primeira vez, digite `yes` para confiar no GitHub."
+      ],
+      "comandos": "ssh -T git@github.com",
+      "saida": "Hi SEU-USUARIO! You've successfully authenticated, but GitHub does not provide shell access."
+    },
+    {
+      "titulo": "Você · Comece um projeto",
+      "texto": [
+        "Uma pasta nova e um repositório vazio dentro dela."
+      ],
+      "variantes": {
+        "estendida": {
+          "texto": [
+            "Você vai escrever um programinha de boas-vindas para a turma e guardar cada passo dele. Tudo começa com uma pasta e um repositório vazio: o Git guarda o histórico na pasta oculta `.git`."
+          ]
+        }
+      },
+      "comandos": "mkdir ~/boas-vindas\ncd ~/boas-vindas\ngit init",
+      "saida": "Initialized empty Git repository in /home/…/boas-vindas/.git/",
+      "depois": [
+        "No VS Code, abra a pasta: **File → Open Folder…** → `boas-vindas`."
+      ]
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Você · Escreva e guarde a primeira versão",
+      "texto": [
+        "Crie `ola.py`, rode, e guarde: `git add` escolhe o que entra, `git commit` guarda a versão."
+      ],
+      "arquivo": "ola.py",
+      "codigo": "print(\"Curso Pecege-ONS\")\nprint(\"Olá, turma!\")",
+      "comandos": "python3 ola.py\ngit status\ngit add ola.py\ngit commit -m \"Cria a mensagem de boas-vindas\"\ngit log --oneline",
+      "saida": "Curso Pecege-ONS\nOlá, turma!\n…\n08ee6b9 (HEAD -> main) Cria a mensagem de boas-vindas"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Escreva o primeiro programa",
+      "texto": [
+        "Duas linhas bastam para começar. Crie `ola.py`:"
+      ],
+      "arquivo": "ola.py",
+      "codigo": "print(\"Curso Pecege-ONS\")\nprint(\"Olá, turma!\")",
+      "comandos": "python3 ola.py",
+      "saida": "Curso Pecege-ONS\nOlá, turma!"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Pergunte ao Git o que mudou",
+      "texto": [
+        "Antes de guardar qualquer coisa, pergunte ao Git o que ele vê. `git status` é o comando que você mais vai usar."
+      ],
+      "comandos": "git status",
+      "saida": "On branch main\n\nNo commits yet\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tola.py",
+      "depois": [
+        "O Git vê o arquivo, mas ainda não o acompanha (*untracked*)."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Escolha o que guardar",
+      "texto": [
+        "Guardar é um gesto em dois tempos. Primeiro você escolhe o que entra na próxima versão, com `git add`."
+      ],
+      "comandos": "git add ola.py\ngit status",
+      "saida": "On branch main\n\nNo commits yet\n\nChanges to be committed:\n  (use \"git rm --cached <file>...\" to unstage)\n\tnew file:   ola.py"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Guarde a primeira versão",
+      "texto": [
+        "Depois, `git commit` guarda a versão, com autor, data e uma mensagem que diz o que mudou. É a primeira foto do projeto."
+      ],
+      "comandos": "git commit -m \"Cria a mensagem de boas-vindas\"\ngit log",
+      "saida": "commit 08ee6b95f8b58aac51f3d75119024b16bd7d8365 (HEAD -> main)\nAuthor: Seu Nome <seu-email@exemplo.com>\nDate:   Thu Nov 5 09:41:12 2026 -0300\n\n    Cria a mensagem de boas-vindas",
+      "depois": [
+        "O código do commit (`08ee6b9…`) será outro na sua máquina."
+      ]
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Você · Faça o programa crescer e compare",
+      "texto": [
+        "Troque o conteúdo de `ola.py` por esta versão. `git diff` mostra o que mudou desde o último commit."
+      ],
+      "arquivo": "ola.py",
+      "codigo": "print(\"Curso Pecege-ONS\")\nprint(\"Olá, turma!\")\n\naulas = [\"ETL I\", \"ETL II\", \"Storytelling\", \"Engenharia de Dados\"]\nfor numero, aula in enumerate(aulas, start=1):\n    print(f\"Aula {numero}: {aula}\")",
+      "comandos": "git diff\ngit commit -am \"Lista as aulas do curso\"\ngit log --oneline",
+      "saida": "…\n573f9e8 (HEAD -> main) Lista as aulas do curso\n08ee6b9 Cria a mensagem de boas-vindas",
+      "depois": [
+        "O `-a` inclui no commit tudo o que o Git já acompanha, sem `git add`."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Faça o programa crescer",
+      "texto": [
+        "O programa ganha a lista das aulas do curso. Troque o conteúdo de `ola.py` por:"
+      ],
+      "arquivo": "ola.py",
+      "codigo": "print(\"Curso Pecege-ONS\")\nprint(\"Olá, turma!\")\n\naulas = [\"ETL I\", \"ETL II\", \"Storytelling\", \"Engenharia de Dados\"]\nfor numero, aula in enumerate(aulas, start=1):\n    print(f\"Aula {numero}: {aula}\")"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Veja o que mudou",
+      "texto": [
+        "Antes de guardar, confira a mudança. `git diff` compara a pasta com o último commit."
+      ],
+      "comandos": "python3 ola.py\ngit diff",
+      "saida": "Curso Pecege-ONS\nOlá, turma!\nAula 1: ETL I\nAula 2: ETL II\nAula 3: Storytelling\nAula 4: Engenharia de Dados\n\ndiff --git a/ola.py b/ola.py\n@@ -1,2 +1,6 @@\n print(\"Curso Pecege-ONS\")\n print(\"Olá, turma!\")\n+\n+aulas = [\"ETL I\", \"ETL II\", \"Storytelling\", \"Engenharia de Dados\"]\n+for numero, aula in enumerate(aulas, start=1):\n+    print(f\"Aula {numero}: {aula}\")",
+      "depois": [
+        "No `git diff`, `+` é linha nova e `-` é linha que sai."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Guarde a segunda versão",
+      "texto": [
+        "O `-a` inclui no commit tudo o que o Git já acompanha, sem `git add`."
+      ],
+      "comandos": "git commit -am \"Lista as aulas do curso\"\ngit log --oneline",
+      "saida": "573f9e8 (HEAD -> main) Lista as aulas do curso\n08ee6b9 Cria a mensagem de boas-vindas"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Estrague e desfaça",
+      "texto": [
+        "Todo projeto tem um dia ruim. O comando abaixo troca todo o arquivo por uma linha, como se você tivesse apagado tudo sem querer. `git restore` traz de volta a última versão guardada."
+      ],
+      "comandos": "echo 'print(\"ops\")' > ola.py\npython3 ola.py\ngit restore ola.py\npython3 ola.py",
+      "saida": "ops\nCurso Pecege-ONS\nOlá, turma!\nAula 1: ETL I\nAula 2: ETL II\nAula 3: Storytelling\nAula 4: Engenharia de Dados"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Volte no tempo",
+      "texto": [
+        "Qualquer versão guardada pode ser visitada. `HEAD~1` é a versão anterior à atual; `git switch main` volta ao presente."
+      ],
+      "comandos": "git switch --detach HEAD~1\npython3 ola.py\ngit switch main",
+      "saida": "HEAD is now at 08ee6b9 Cria a mensagem de boas-vindas\nCurso Pecege-ONS\nOlá, turma!\nPrevious HEAD position was 08ee6b9 Cria a mensagem de boas-vindas\nSwitched to branch 'main'"
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Você · Envie o projeto ao GitHub",
+      "texto": [
+        "Em [github.com/new](https://github.com/new), crie o repositório `boas-vindas`, **Public** e **vazio** (sem README). Depois, ligue a pasta a ele e envie:"
+      ],
+      "comandos": "git remote add origin git@github.com:SEU-USUARIO/boas-vindas.git\ngit push -u origin main",
+      "depois": [
+        "Recarregue a página do repositório: `ola.py` e os dois commits estão lá."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Crie o repositório no GitHub",
+      "texto": [
+        "Até aqui, o histórico só existe na sua máquina. Para alguém trabalhar com você, ele precisa morar num lugar que os dois alcancem. Em [github.com/new](https://github.com/new): **Repository name** `boas-vindas`, **Public**, **sem** README. Clique em **Create repository**."
+      ],
+      "aviso": "Deixe o repositório vazio: sem README, `.gitignore` ou licença. O conteúdo vem da sua máquina."
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Envie o projeto ao GitHub",
+      "texto": [
+        "`origin` é o apelido do repositório remoto. O `-u` liga a sua `main` à `main` do GitHub: depois disso, basta `git push` e `git pull`."
+      ],
+      "comandos": "git remote add origin git@github.com:SEU-USUARIO/boas-vindas.git\ngit push -u origin main",
+      "saida": "To github.com:SEU-USUARIO/boas-vindas.git\n * [new branch]      main -> main\nbranch 'main' set up to track 'origin/main'.",
+      "depois": [
+        "Recarregue a página do repositório: `ola.py` e os dois commits estão lá."
+      ]
+    },
+    {
+      "titulo": "Colega · Clone o projeto",
+      "texto": [
+        "Agora você faz o papel da colega. Abra um **segundo terminal**: a pasta `~/colega` é o computador dela."
+      ],
+      "variantes": {
+        "estendida": {
+          "texto": [
+            "Uma colega entra no projeto. Você vai fazer o papel dela: abra um **segundo terminal**, e a pasta `~/colega` passa a ser o computador dela. Ela começa clonando o repositório. O `git config` sem `--global` vale só para este repositório: os commits dela saem com outro nome."
+          ]
+        }
+      },
+      "comandos": "mkdir -p ~/colega\ncd ~/colega\ngit clone git@github.com:SEU-USUARIO/boas-vindas.git\ncd boas-vindas\ngit config user.name \"Colega\"\ngit config user.email \"colega@exemplo.com\""
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Colega · Acrescente uma despedida e envie",
+      "texto": [
+        "No terminal da colega, troque o conteúdo de `ola.py` por:"
+      ],
+      "arquivo": "ola.py",
+      "codigo": "print(\"Curso Pecege-ONS\")\nprint(\"Olá, turma!\")\n\naulas = [\"ETL I\", \"ETL II\", \"Storytelling\", \"Engenharia de Dados\"]\nfor numero, aula in enumerate(aulas, start=1):\n    print(f\"Aula {numero}: {aula}\")\nprint(\"Bons estudos!\")",
+      "comandos": "git commit -am \"Acrescenta a despedida\"\ngit push"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Colega · Acrescente uma despedida",
+      "texto": [
+        "A primeira contribuição dela é uma despedida no fim do programa. Em `~/colega/boas-vindas/ola.py`:"
+      ],
+      "arquivo": "ola.py",
+      "codigo": "print(\"Curso Pecege-ONS\")\nprint(\"Olá, turma!\")\n\naulas = [\"ETL I\", \"ETL II\", \"Storytelling\", \"Engenharia de Dados\"]\nfor numero, aula in enumerate(aulas, start=1):\n    print(f\"Aula {numero}: {aula}\")\nprint(\"Bons estudos!\")"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Colega · Guarde e envie",
+      "comandos": "git commit -am \"Acrescenta a despedida\"\ngit push"
+    },
+    {
+      "titulo": "Você · Traga o trabalho da colega",
+      "texto": [
+        "Volte ao primeiro terminal, na sua pasta."
+      ],
+      "variantes": {
+        "estendida": {
+          "texto": [
+            "De volta ao seu terminal. A sua pasta ainda não sabe da despedida: ela está no GitHub. `git pull` traz o que mudou."
+          ]
+        }
+      },
+      "comandos": "cd ~/boas-vindas\ngit pull\ngit log --oneline",
+      "saida": "Updating 573f9e8..d56f953\nFast-forward\n ola.py | 1 +\n 1 file changed, 1 insertion(+)\nd56f953 (HEAD -> main, origin/main) Acrescenta a despedida\n573f9e8 Lista as aulas do curso\n08ee6b9 Cria a mensagem de boas-vindas"
+    },
+    {
+      "titulo": "Colega · Mude a saudação",
+      "texto": [
+        "No terminal da colega, em `ola.py`, troque `print(\"Olá, turma!\")` por `print(\"Olá, pessoal do ONS!\")`. Depois:"
+      ],
+      "variantes": {
+        "estendida": {
+          "texto": [
+            "A colega acha que a saudação deve falar com o pessoal do ONS. No terminal dela, em `ola.py`, troque `print(\"Olá, turma!\")` por `print(\"Olá, pessoal do ONS!\")`. Depois:"
+          ]
+        }
+      },
+      "comandos": "git commit -am \"Cumprimenta o pessoal do ONS\"\ngit push"
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Você · Mude a mesma linha e traga",
+      "texto": [
+        "No seu terminal, sem `git pull`, troque a mesma linha por `print(\"Bom dia, turma!\")`. Guarde e traga o trabalho da colega:"
+      ],
+      "comandos": "git commit -am \"Muda para bom dia\"\ngit pull",
+      "saida": "Auto-merging ola.py\nCONFLICT (content): Merge conflict in ola.py\nAutomatic merge failed; fix conflicts and then commit the result."
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Você · Resolva e feche o merge",
+      "texto": [
+        "O Git marcou as duas versões em `ola.py`, entre `<<<<<<<`, `=======` e `>>>>>>>`. Deixe só `print(\"Bom dia, pessoal do ONS!\")`, apague as marcas e salve."
+      ],
+      "comandos": "git add ola.py\ngit commit -m \"Resolve o conflito na saudação\"\ngit push\ngit log --oneline --graph",
+      "saida": "*   7f6a09b (HEAD -> main, origin/main) Resolve o conflito na saudação\n|\\\n| * ee23338 Cumprimenta o pessoal do ONS\n* | 1ad887f Muda para bom dia\n|/\n* d56f953 Acrescenta a despedida\n* 573f9e8 Lista as aulas do curso\n* 08ee6b9 Cria a mensagem de boas-vindas"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Mude a mesma linha",
+      "texto": [
+        "Ao mesmo tempo, sem saber disso, você decide que a saudação deve ser `print(\"Bom dia, turma!\")`. No seu terminal, sem `git pull`, troque a mesma linha, guarde e tente enviar:"
+      ],
+      "comandos": "git commit -am \"Muda para bom dia\"\ngit push",
+      "saida": " ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to 'github.com:SEU-USUARIO/boas-vindas.git'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. …",
+      "depois": [
+        "O GitHub recusou: ele tem um commit que você não tem."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Traga e veja o conflito",
+      "comandos": "git pull",
+      "saida": "Auto-merging ola.py\nCONFLICT (content): Merge conflict in ola.py\nAutomatic merge failed; fix conflicts and then commit the result.",
+      "depois": [
+        "Os dois mudaram a mesma linha. O Git não escolhe: marca as duas versões no arquivo e espera você decidir."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Resolva",
+      "texto": [
+        "Entre `<<<<<<<` e `=======` está a sua versão; entre `=======` e `>>>>>>>`, a da colega."
+      ],
+      "arquivo": "ola.py",
+      "codigo": "print(\"Curso Pecege-ONS\")\n<<<<<<< HEAD\nprint(\"Bom dia, turma!\")\n=======\nprint(\"Olá, pessoal do ONS!\")\n>>>>>>> ee23338829d2581312f36903cbdbe1ba403fd289\n…",
+      "depois": [
+        "Combine as duas em `print(\"Bom dia, pessoal do ONS!\")`, apague as três linhas de marcas e salve."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Feche o merge",
+      "comandos": "git add ola.py\ngit commit -m \"Resolve o conflito na saudação\"\ngit push\ngit log --oneline --graph",
+      "saida": "*   7f6a09b (HEAD -> main, origin/main) Resolve o conflito na saudação\n|\\\n| * ee23338 Cumprimenta o pessoal do ONS\n* | 1ad887f Muda para bom dia\n|/\n* d56f953 Acrescenta a despedida\n* 573f9e8 Lista as aulas do curso\n* 08ee6b9 Cria a mensagem de boas-vindas",
+      "depois": [
+        "O desenho mostra as duas linhas que se separaram e o commit que as juntou."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Colega · Fique em dia",
+      "texto": [
+        "A colega traz a solução do conflito."
+      ],
+      "comandos": "cd ~/colega/boas-vindas\ngit pull\npython3 ola.py",
+      "saida": "…\nCurso Pecege-ONS\nBom dia, pessoal do ONS!\nAula 1: ETL I\n…"
+    },
+    {
+      "titulo": "Você · Abra uma branch",
+      "texto": [
+        "Uma branch é uma linha paralela: o que você fizer nela não chega à `main` até o merge."
+      ],
+      "variantes": {
+        "estendida": {
+          "texto": [
+            "Você quer destacar a aula do dia, mas sem mexer na versão que todos usam até a ideia estar pronta. Para isso serve uma branch: uma linha paralela, que só chega à `main` no merge."
+          ]
+        }
+      },
+      "comandos": "cd ~/boas-vindas\ngit switch -c aula-de-hoje",
+      "saida": "Switched to a new branch 'aula-de-hoje'"
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Você · Mude, guarde e envie a branch",
+      "texto": [
+        "Destaque a aula de hoje antes da despedida:"
+      ],
+      "arquivo": "ola.py",
+      "codigo": "print(\"Curso Pecege-ONS\")\nprint(\"Bom dia, pessoal do ONS!\")\n\naulas = [\"ETL I\", \"ETL II\", \"Storytelling\", \"Engenharia de Dados\"]\nfor numero, aula in enumerate(aulas, start=1):\n    print(f\"Aula {numero}: {aula}\")\n\nprint(f\"Hoje: {aulas[-1]}\")\nprint(\"Bons estudos!\")",
+      "comandos": "git commit -am \"Destaca a aula de hoje\"\ngit push -u origin aula-de-hoje"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Trabalhe na branch",
+      "texto": [
+        "Destaque a aula de hoje antes da despedida:"
+      ],
+      "arquivo": "ola.py",
+      "codigo": "print(\"Curso Pecege-ONS\")\nprint(\"Bom dia, pessoal do ONS!\")\n\naulas = [\"ETL I\", \"ETL II\", \"Storytelling\", \"Engenharia de Dados\"]\nfor numero, aula in enumerate(aulas, start=1):\n    print(f\"Aula {numero}: {aula}\")\n\nprint(f\"Hoje: {aulas[-1]}\")\nprint(\"Bons estudos!\")",
+      "comandos": "python3 ola.py\ngit commit -am \"Destaca a aula de hoje\"",
+      "saida": "…\nAula 4: Engenharia de Dados\nHoje: Engenharia de Dados\nBons estudos!"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Compare as duas linhas",
+      "texto": [
+        "Na `main`, a mudança não existe. Na branch, existe. O arquivo na pasta muda conforme a branch em que você está."
+      ],
+      "comandos": "git switch main\npython3 ola.py\ngit switch aula-de-hoje\npython3 ola.py"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Você · Envie a branch",
+      "comandos": "git push -u origin aula-de-hoje",
+      "depois": [
+        "A resposta traz um link para criar o pull request."
+      ]
+    },
+    {
+      "titulo": "Você · Abra e aceite o pull request",
+      "texto": [
+        "Na página do repositório, clique em **Compare & pull request** e depois em **Create pull request**.",
+        "Abra a aba **Files changed**: é o diff da branch. Aqui alguém revisaria e comentaria.",
+        "Volte à aba **Conversation**, clique em **Merge pull request** e confirme. O botão faz, no GitHub, o que `git merge` faz na sua máquina."
+      ]
+    },
+    {
+      "titulo": "Você · Traga o merge",
+      "comandos": "git switch main\ngit pull\ngit log --oneline --graph",
+      "saida": "*   31042ff (HEAD -> main, origin/main) Merge pull request #1 from SEU-USUARIO/aula-de-hoje\n|\\\n| * c7824b7 (origin/aula-de-hoje, aula-de-hoje) Destaca a aula de hoje\n|/\n*   7f6a09b Resolve o conflito na saudação\n…"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Colega · Receba tudo",
+      "texto": [
+        "Para terminar, a colega fica em dia com a novidade."
+      ],
+      "comandos": "cd ~/colega/boas-vindas\ngit pull\npython3 ola.py",
+      "saida": "…\nHoje: Engenharia de Dados\nBons estudos!",
+      "depois": [
+        "Fim da história: duas pessoas, um repositório e todas as versões guardadas."
+      ]
+    }
+  ],
+  "problemas": [
+    [
+      "`Permission denied (publickey)`",
+      "O GitHub não reconheceu a chave. Confira se colou a linha inteira de `~/.ssh/id_ed25519.pub` e teste de novo com `ssh -T git@github.com`."
+    ],
+    [
+      "`ssh: connect to host github.com port 22: Connection timed out`",
+      "A rede bloqueia a porta 22. Rode `printf 'Host github.com\\n  Hostname ssh.github.com\\n  Port 443\\n' >> ~/.ssh/config` e teste de novo."
+    ],
+    [
+      "`Author identity unknown`",
+      "Falta nome ou e-mail. Repita o primeiro passo."
+    ],
+    [
+      "`fatal: Need to specify how to reconcile divergent branches`",
+      "Rode `git config --global pull.rebase false` e repita o `git pull`."
+    ],
+    [
+      "`! [rejected]` … `(fetch first)`",
+      "O GitHub tem commits que você não tem. Rode `git pull` e depois `git push`."
+    ],
+    [
+      "`error: remote origin already exists`",
+      "O `origin` já foi criado. Siga para o `git push -u origin main`."
+    ],
+    [
+      "O terminal abriu um editor de texto",
+      "Faltou o `-m` no `git commit`. No nano, salve com `Ctrl+O`, `Enter`, e saia com `Ctrl+X`."
+    ]
+  ],
+  "fechamento": "Leitura: [Pro Git](https://git-scm.com/book/pt-br/v2), capítulos 2 e 3, em português e gratuito."
+}

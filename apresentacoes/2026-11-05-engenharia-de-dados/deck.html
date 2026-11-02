@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introdução à Engenharia de Dados · Pecege–ONS</title>
+<link rel="stylesheet" href="../../design-system/css/pecege-ons.css">
+<style>
+  #capa .subtitulo { color: var(--branco); }
+  #capa .conteudo { inset:400px 116px 106px 922px; gap:22px; }
+  #eng .referencia { font-size:28px; color:var(--cinza-texto); margin-top:auto; }
+  #eng .mono, #eng code { font-family:var(--f-codigo); }
+
+  /* Terminal com saída: comandos em branco, saída em cinza */
+  #eng .term { background:var(--cinza-escuro); border-radius:12px; overflow:hidden; }
+  #eng .term .barra { display:flex; align-items:center; gap:10px; padding:12px 20px; background:#262539; }
+  #eng .term .barra i { width:14px; height:14px; border-radius:50%; background:#45445e; }
+  #eng .term .barra span { margin-left:14px; font-size:28px; color:#b9bdcb; }
+  #eng .term pre { margin:0; padding:20px 30px; font:28px/1.45 var(--f-codigo); color:#b9bdcb; white-space:pre; }
+  #eng .term pre b { color:var(--branco); }
+  #eng .term pre em { font-style:normal; color:#ff8fa3; }
+
+  /* Mapa do repositório (slide inicial e aberturas de bloco) e Local e remoto: mesma linguagem visual */
+  #eng .mapa { position:relative; width:1388px; height:460px; margin:auto 0; }
+  #eng .sinc { position:relative; width:1388px; height:300px; margin:auto 0; }
+  #eng :is(.mapa,.sinc) .setas { position:absolute; inset:0; width:100%; height:100%; overflow:visible; font-family:var(--f-codigo); }
+  #eng :is(.mapa,.sinc) .caixa { position:absolute; background:var(--branco); border:2px solid var(--cinza-claro); border-top:8px solid var(--cinza-escuro); border-radius:14px; padding:20px 26px; display:flex; flex-direction:column; justify-content:center; gap:10px; }
+  #eng :is(.mapa,.sinc) .caixa strong { font-size:38px; line-height:1.15; color:var(--cinza-escuro); }
+  #eng :is(.mapa,.sinc) .repo { border-top-color:var(--vermelho-marca); box-shadow:0 14px 36px rgba(47,46,73,.10); }
+  #eng :is(.mapa,.sinc) .repo .hub { align-self:flex-start; background:var(--cinza-escuro); color:var(--branco); font-size:28px; font-weight:bold; padding:2px 14px; border-radius:8px; }
+  #eng .mapa .repo strong { font-family:var(--f-codigo); font-size:44px; }
+  #eng :is(.mapa,.sinc) .vm { background:transparent; border:3px dashed var(--cinza-texto); justify-content:flex-start; gap:14px; }
+  #eng .mapa .cont { display:flex; align-items:center; height:56px; padding:0 20px; border-radius:10px; background:var(--cinza-escuro); font:bold 32px var(--f-codigo); color:var(--branco); }
+  #eng .mapa .apagado { opacity:.15; }
+  #eng .sinc .caixa { justify-content:center; align-items:center; }
+  #eng .sinc .tela { position:absolute; border:12px solid var(--cinza-escuro); border-radius:18px; background:var(--branco); display:flex; align-items:center; justify-content:center; }
+  #eng .sinc .tela::before { content:''; position:absolute; left:50%; bottom:-52px; width:44px; height:40px; transform:translateX(-50%); background:var(--cinza-escuro); }
+  #eng .sinc .tela::after { content:''; position:absolute; left:50%; bottom:-66px; width:190px; height:14px; transform:translateX(-50%); border-radius:7px; background:var(--cinza-escuro); }
+  #eng .sinc .repo .hub { position:absolute; top:18px; left:22px; }
+  #eng .sinc .cadeia { display:flex; align-items:center; }
+  #eng .sinc .cadeia i { position:relative; width:40px; height:40px; border-radius:50%; background:var(--vermelho-marca); }
+  #eng .sinc .cadeia i + i { margin-left:44px; }
+  #eng .sinc .cadeia i + i::before { content:''; position:absolute; right:40px; top:17px; width:44px; height:6px; background:var(--cinza-escuro); }
+
+  /* Versionar: sem controle × com Git */
+  #versionar .linhas { display:flex; flex-direction:column; gap:56px; margin:auto 0; }
+  #versionar .linha { display:flex; flex-direction:column; gap:18px; }
+  #versionar .arquivos { display:flex; align-items:center; gap:16px; }
+  #versionar .arq { background:var(--branco); border:2px solid var(--cinza-claro); border-top:8px solid var(--cinza-texto); border-radius:12px; padding:22px 18px; font:28px var(--f-codigo); color:var(--cinza-escuro); white-space:nowrap; }
+  #versionar .seta { font-size:40px; color:var(--cinza-texto); }
+  #versionar .duvida { font-size:84px; font-weight:bold; line-height:1; color:var(--vermelho-marca); }
+  #versionar svg { width:1388px; height:150px; font-family:var(--f-texto); }
+
+  /* Commit: guardar uma versão do código */
+  #commit .duas { display:grid; grid-template-columns:930px 1fr; gap:48px; align-items:center; margin:auto 0; }
+  #commit .versoes { position:relative; height:520px; }
+  #commit .versoes > div { position:absolute; inset:0 0 auto 0; }
+  #commit .bloco-codigo { --codigo-fonte:28px; --codigo-entrelinha:1.35; --codigo-padding:20px 30px; }
+  #commit .codigo-linha.nova { margin:0 -30px; padding:0 30px; background:#45445e; box-shadow:inset 8px 0 0 var(--vermelho); }
+  #commit .fotos { display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+  #commit .foto { background:var(--branco); border:2px solid var(--cinza-claro); border-left:8px solid var(--vermelho-marca); border-radius:12px; padding:18px 22px; display:flex; flex-direction:column; gap:6px; }
+  #commit .foto code { font-size:30px; font-weight:bold; color:var(--vermelho-marca); }
+  #commit .foto p { font-size:28px; line-height:1.25; color:var(--cinza-escuro); }
+  #commit .liga { align-self:center; font-size:40px; line-height:1; color:var(--cinza-texto); }
+
+  /* Comandos, na ordem: prefixo pequeno, verbo grande (Git e Docker) */
+  #eng .grade { display:grid; gap:24px; margin:auto 0; }
+  #eng .grade.cinco { grid-template-columns:repeat(5,1fr); }
+  #eng .grade.tres { grid-template-columns:repeat(3,1fr); }
+  #eng .grade .cmd { background:var(--branco); border:2px solid var(--cinza-claro); border-top:8px solid var(--cinza-escuro); border-radius:14px; padding:22px 20px; height:250px; display:flex; flex-direction:column; gap:6px; }
+  #eng .grade .cmd b { width:46px; height:46px; margin-bottom:10px; border-radius:50%; display:grid; place-items:center; background:var(--vermelho-marca); color:var(--branco); font-size:28px; }
+  #eng .grade .cmd .pre { font:28px var(--f-codigo); color:var(--cinza-texto); }
+  #eng .grade .cmd code { font-size:36px; font-weight:bold; color:var(--cinza-escuro); white-space:nowrap; }
+  #eng .grade .cmd p { margin-top:auto; font-size:28px; line-height:1.25; }
+
+  /* Branch */
+  #branch .grafo { width:1388px; height:470px; margin:auto 0; font-family:var(--f-texto); }
+
+  /* Pull request */
+  #pr .duas { display:grid; grid-template-columns:780px 1fr; gap:56px; align-items:center; margin:auto 0; }
+  #pr .mock { background:var(--branco); border:2px solid var(--cinza-claro); border-radius:14px; padding:30px 34px; display:flex; flex-direction:column; gap:18px; box-shadow:0 14px 36px rgba(47,46,73,.10); }
+  #pr .mock .pr-titulo { font-size:36px; font-weight:bold; color:var(--cinza-escuro); }
+  #pr .mock .pr-titulo span { color:var(--cinza-texto); font-weight:normal; }
+  #pr .mock .ramos { display:flex; align-items:center; gap:14px; font-size:28px; }
+  #pr .mock .ramos code { background:var(--cinza-claro); color:var(--cinza-escuro); padding:2px 12px; border-radius:6px; }
+  #pr .mock .abas { display:flex; gap:32px; font-size:28px; border-bottom:2px solid var(--cinza-claro); padding-bottom:10px; }
+  #pr .mock .abas b { color:var(--cinza-escuro); }
+  #pr .mock .comentario { border:2px solid var(--cinza-claro); border-radius:10px; padding:14px 20px; font-size:28px; line-height:1.3; }
+  #pr .mock .comentario b { color:var(--cinza-escuro); }
+  #pr .mock .botao { align-self:flex-start; background:var(--cinza-escuro); color:var(--branco); font-size:28px; font-weight:bold; padding:12px 26px; border-radius:10px; }
+  #eng ol.numerada { list-style:none; counter-reset:n; display:flex; flex-direction:column; gap:30px; }
+  #eng ol.numerada li { counter-increment:n; position:relative; padding-left:72px; font-size:34px; line-height:1.3; color:var(--cinza-escuro); }
+  #eng ol.numerada li::before { content:counter(n); position:absolute; left:0; top:0; width:50px; height:50px; border-radius:50%; background:var(--vermelho-marca); color:var(--branco); font-weight:bold; font-size:28px; display:grid; place-items:center; }
+
+  /* Funciona na minha máquina? */
+  #funciona .conteudo { gap:36px; }
+  #funciona .term { margin:auto 0; }
+  #funciona .term pre { font-size:34px; padding:30px 40px; }
+
+  /* Camadas do ambiente */
+  #camadas .pilha { display:grid; grid-template-columns:660px 330px 1fr; grid-template-rows:repeat(4,112px); gap:14px 28px; margin:auto 0; }
+  #camadas .camada { grid-column:1; background:var(--branco); border:2px solid var(--cinza-claro); border-radius:12px; padding:0 28px; display:flex; flex-direction:column; justify-content:center; gap:2px; }
+  #camadas .camada strong { font-size:34px; color:var(--cinza-escuro); }
+  #camadas .camada code { font-size:28px; color:var(--cinza-texto); }
+  #camadas .chave { border-left:8px solid var(--cinza-texto); padding-left:22px; display:flex; flex-direction:column; justify-content:center; gap:4px; }
+  #camadas .chave strong { font-size:32px; color:var(--cinza-escuro); line-height:1.2; }
+  #camadas .chave.forte { border-left-color:var(--vermelho-marca); }
+  #camadas .chave.forte strong { color:var(--vermelho-marca); }
+
+  /* Contêiner não é máquina virtual */
+  #vm .comparar { display:grid; grid-template-columns:1fr 1fr; gap:72px; margin:auto 0; }
+  #vm figure { display:flex; flex-direction:column; gap:14px; }
+  #vm figcaption { font-size:36px; font-weight:bold; color:var(--cinza-escuro); }
+  #vm .pilha-vm { display:flex; flex-direction:column; gap:8px; }
+  #vm .pilha-vm .lin { display:flex; gap:8px; }
+  #vm .pilha-vm .b { flex:none; display:grid; place-items:center; text-align:center; height:66px; border-radius:8px; font-size:28px; background:var(--cinza-claro); color:var(--cinza-escuro); }
+  #vm .pilha-vm .b.app { background:var(--cinza-escuro); color:var(--branco); }
+  #vm .pilha-vm .b.so { background:var(--branco); border:2px solid var(--cinza-texto); }
+  #vm .pilha-vm .b.kernel { background:var(--vermelho-marca); color:var(--branco); font-weight:bold; }
+  #vm .pilha-vm .col { flex:1; display:flex; flex-direction:column; gap:8px; }
+  #vm .pilha-vm .lin > .b { flex:1; }
+
+  /* Anatomia de um arquivo: código à esquerda, o papel de cada linha à direita (Dockerfile e compose.yaml) */
+  #eng .anatomia { margin:auto 0; display:grid; grid-template-columns:760px 1fr; }
+  #eng .anatomia .aba { background:#262539; border-radius:12px 12px 0 0; padding:12px 30px; font:28px var(--f-codigo); color:#b9bdcb; }
+  #eng .anatomia .lin { display:contents; }
+  #eng .anatomia .lin code { height:58px; display:flex; align-items:center; padding:0 30px; background:var(--cinza-escuro); color:var(--cinza-claro); font:30px var(--f-codigo); white-space:pre; }
+  #eng .anatomia .lin:last-child code { height:72px; padding-bottom:14px; border-radius:0 0 12px 12px; }
+  #eng .anatomia .lin code b { color:#ff8fa3; font-weight:normal; }
+  #eng .anatomia .lin > span { display:flex; align-items:center; padding-left:28px; font-size:30px; color:var(--cinza-escuro); }
+  #eng .anatomia .lin > span:not(:empty)::before { content:''; flex:none; width:28px; height:5px; margin-right:16px; background:var(--vermelho-marca); }
+
+  /* Do localhost para a web */
+  #nuvem .sinc { height:420px; }
+  #nuvem .tela { flex-direction:column; gap:18px; }
+  #nuvem .tela .pagina { width:62%; height:14px; border-radius:7px; background:var(--cinza-claro); }
+  #nuvem .tela.mini { border-width:8px; border-radius:12px; }
+  #nuvem .tela.mini::before { bottom:-28px; width:22px; height:22px; }
+  #nuvem .tela.mini::after { bottom:-36px; width:96px; height:8px; border-radius:4px; }
+  #nuvem .endereco { background:var(--fundo); border:2px solid var(--cinza-claro); border-radius:999px; padding:8px 24px; font:bold 30px var(--f-codigo); color:var(--cinza-escuro); white-space:nowrap; }
+
+  /* Automação */
+  #automacao .duas { display:grid; grid-template-columns:440px 1fr; gap:48px; align-items:center; margin:auto 0; }
+  #automacao .etapas { display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+  #automacao .etapas .e { background:var(--branco); border:2px solid var(--cinza-claro); border-left:8px solid var(--cinza-escuro); border-radius:12px; padding:16px 22px; display:flex; flex-direction:column; gap:2px; }
+  #automacao .etapas .e.fim { border-left-color:var(--vermelho-marca); }
+  #automacao .etapas strong { font-size:32px; color:var(--cinza-escuro); }
+  #automacao .etapas span { font-size:28px; line-height:1.25; }
+  #automacao .etapas b { align-self:center; font-size:40px; line-height:1; color:var(--vermelho-marca); }
+  #automacao .bloco-codigo { --codigo-fonte:28px; --codigo-entrelinha:1.4; --codigo-padding:18px 28px; }
+
+  #referencias .lista-referencias { gap:14px; }
+  #referencias .lista-referencias p { font-size:28px; }
+  @media (prefers-reduced-motion:reduce) { #eng .passo { transition:none !important; } }
+</style>
+</head>
+<body><main class="deck" id="eng">
+<section class="slide capa sem-numero" id="capa">
+  <div class="marcas-capa"><img class="pecege" src="../../design-system/assets/img/simbolo-pecege-branco.svg" alt="Pecege"><div class="ons-recorte"><img src="../../design-system/assets/img/logo-ons-branco.png" alt="ONS"></div></div>
+  <div class="conteudo"><h1 class="titulo-capa">Introdução à Engenharia de Dados</h1><p class="subtitulo">Versionamento e Ambientes</p><p class="autor">Rodrigo Nicola</p></div>
+</section>
+
+<section class="slide legal sem-numero" id="legal" data-max-palavras="70">
+  <div class="conteudo"><p class="texto">A responsabilidade pela idoneidade, originalidade e licitude dos conteúdos didáticos apresentados é do professor.</p><p class="texto"><strong>Proibida a reprodução</strong>, total ou parcial, sem autorização.</p><a class="legenda" href="https://www.planalto.gov.br/ccivil_03/leis/l9610.htm">Lei nº 9610/98</a></div>
+  <img class="edificio" src="../../design-system/assets/img/edificio-pecege.svg" alt=""><img class="simbolo-edificio" src="../../design-system/assets/img/simbolo-pecege.svg" alt="Pecege">
+</section>
+
+<section class="slide agenda" id="agenda-inicio" data-agora="0"><div class="conteudo"><div class="itens"></div></div></section>
+
+<section class="slide" id="mapa" data-modelo="mapa-repositorio">
+  <div class="conteudo"><h2 class="titulo">Tudo sai de um repositório</h2>
+    <div class="mapa" data-mapa></div>
+  </div>
+</section>
+
+<section class="slide" id="mapa-git" data-modelo="mapa-repositorio">
+  <div class="conteudo"><h2 class="titulo">Git e GitHub</h2>
+    <div class="mapa" data-mapa="git"></div>
+  </div>
+</section>
+
+<section class="slide" id="versionar" data-modelo="versionar" data-max-palavras="40">
+  <div class="conteudo"><h2 class="titulo">Versionar: guardar cada passo</h2>
+    <div class="linhas">
+      <div class="linha"><p class="rotulo-termo">Sem controle</p>
+        <div class="arquivos">
+          <span class="arq passo" data-passo="1">extrair.py</span>
+          <span class="seta passo" data-passo="2">→</span><span class="arq passo" data-passo="2">extrair_v2.py</span>
+          <span class="seta passo" data-passo="3">→</span><span class="arq passo" data-passo="3">extrair_final.py</span>
+          <span class="seta passo" data-passo="4">→</span><span class="arq passo" data-passo="4">extrair_final_2.py</span>
+          <span class="duvida passo" data-passo="4">?</span>
+        </div>
+      </div>
+      <div class="linha"><p class="rotulo-termo passo" data-passo="5">Com Git</p>
+        <svg viewBox="0 0 1388 150" role="img" aria-label="Quatro commits em sequência: Baixa os dados, Conta as linhas, Resumo mensal, Carrega no banco"></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="commit" data-modelo="codigo-commit" data-max-palavras="80">
+  <div class="conteudo"><h2 class="titulo">Commit: guardar uma versão do código</h2>
+    <div class="duas">
+      <div class="versoes">
+        <div class="passo" data-passo="0" data-sai="2" data-codigo="extrair1" data-arquivo="extrair.py"></div>
+        <div class="passo" data-passo="2" data-codigo="extrair2" data-arquivo="extrair.py"></div>
+      </div>
+      <div class="fotos">
+        <div class="foto passo" data-passo="3"><code>a9990ec</code><p>Conta as linhas baixadas</p></div>
+        <span class="liga passo" data-passo="3">↓</span>
+        <div class="foto passo" data-passo="1"><code>7236f41</code><p>Baixa a curva de carga de 2025</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="comandos-git" data-modelo="comandos-ordem" data-max-palavras="70">
+  <div class="conteudo"><h2 class="titulo">Os comandos do Git</h2>
+    <div class="grade cinco">
+      <div class="cmd passo" data-passo="1"><b>1</b><span class="pre">git</span><code>init</code><p>cria um repositório</p></div>
+      <div class="cmd passo" data-passo="2"><b>2</b><span class="pre">git</span><code>clone</code><p>copia um repositório</p></div>
+      <div class="cmd passo" data-passo="3"><b>3</b><span class="pre">git</span><code>status</code><p>mostra o que mudou</p></div>
+      <div class="cmd passo" data-passo="4"><b>4</b><span class="pre">git</span><code>add</code><p>escolhe o que guardar</p></div>
+      <div class="cmd passo" data-passo="5"><b>5</b><span class="pre">git</span><code>commit</code><p>guarda uma versão</p></div>
+      <div class="cmd passo" data-passo="6"><b>6</b><span class="pre">git</span><code>log</code><p>mostra o histórico</p></div>
+      <div class="cmd passo" data-passo="7"><b>7</b><span class="pre">git</span><code>push</code><p>envia ao GitHub</p></div>
+      <div class="cmd passo" data-passo="8"><b>8</b><span class="pre">git</span><code>pull</code><p>traz do GitHub</p></div>
+      <div class="cmd passo" data-passo="9"><b>9</b><span class="pre">git</span><code>switch -c</code><p>cria uma branch</p></div>
+      <div class="cmd passo" data-passo="10"><b>10</b><span class="pre">git</span><code>merge</code><p>junta branches</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="remoto" data-modelo="sincronizar">
+  <div class="conteudo"><h2 class="titulo">Local e remoto</h2>
+    <div class="sinc">
+      <svg class="setas" viewBox="0 0 1388 300" aria-hidden="true">
+        <defs><marker id="ponta-sinc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--vermelho-marca)"/></marker></defs>
+        <g class="passo" data-passo="2"><line x1="368" y1="120" x2="504" y2="120" style="stroke:var(--vermelho-marca); stroke-width:5" marker-end="url(#ponta-sinc)"/><text x="437" y="100" text-anchor="middle" style="font-size:28px; font-weight:bold; fill:var(--cinza-escuro)">git push</text></g>
+        <g class="passo" data-passo="3"><line x1="882" y1="120" x2="1018" y2="120" style="stroke:var(--vermelho-marca); stroke-width:5" marker-end="url(#ponta-sinc)"/><text x="951" y="100" text-anchor="middle" style="font-size:28px; font-weight:bold; fill:var(--cinza-escuro)">git pull</text></g>
+      </svg>
+      <div class="tela" style="left:0; top:20px; width:360px; height:200px"><span class="cadeia passo" data-passo="1"><i></i><i></i><i></i></span></div>
+      <div class="caixa repo" style="left:514px; top:20px; width:360px; height:200px"><span class="hub">GitHub</span><span class="cadeia passo" data-passo="2"><i></i><i></i><i></i></span></div>
+      <div class="tela" style="left:1028px; top:20px; width:360px; height:200px"><span class="cadeia passo" data-passo="3"><i></i><i></i><i></i></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="branch" data-modelo="grafo-branch">
+  <div class="conteudo"><h2 class="titulo">Branch: uma linha paralela</h2>
+    <svg class="grafo" viewBox="0 0 1388 470" role="img" aria-label="Três commits no main; a branch leia-me sai do terceiro, recebe um commit e volta ao main num merge"></svg>
+  </div>
+</section>
+
+<section class="slide" id="pr" data-modelo="pull-request" data-max-palavras="70">
+  <div class="conteudo"><h2 class="titulo">Pull request: pedir para juntar</h2>
+    <div class="duas">
+      <div class="mock">
+        <p class="pr-titulo">Explica o projeto no README <span>#1</span></p>
+        <p class="ramos"><code>leia-me</code>→<code>main</code></p>
+        <p class="abas"><b>Conversa</b><span>Commits 1</span><span>Arquivos alterados 1</span></p>
+        <p class="comentario"><b>Revisão:</b> faltou dizer a unidade da carga.</p>
+        <p class="botao">Merge pull request</p>
+      </div>
+      <ol class="numerada">
+        <li class="passo" data-passo="1">Propõe juntar uma branch ao <code>main</code></li>
+        <li class="passo" data-passo="2">Alguém lê o diff e comenta</li>
+        <li class="passo" data-passo="3">O merge entra depois da revisão</li>
+      </ol>
+    </div>
+    <p class="referencia">Esquema de um pull request no GitHub</p>
+  </div>
+</section>
+
+<section class="slide agenda" id="agenda-intervalo" data-agora="2"><div class="conteudo"><div class="itens"></div></div></section>
+
+<section class="slide" id="mapa-docker" data-modelo="mapa-repositorio">
+  <div class="conteudo"><h2 class="titulo">Docker e Compose</h2>
+    <div class="mapa" data-mapa="docker"></div>
+  </div>
+</section>
+
+<section class="slide" id="funciona" data-modelo="terminal">
+  <div class="conteudo"><h2 class="titulo">Funciona na minha máquina?</h2>
+    <div class="term"><div class="barra"><i></i><i></i><i></i><span>Terminal</span></div><pre><b>$ python3 analise.py</b>
+ModuleNotFoundError: No module named 'pandas'
+<b>$ pip install pandas</b>
+error: externally-managed-environment</pre></div>
+  </div>
+</section>
+
+<section class="slide" id="camadas" data-modelo="camadas" data-max-palavras="60">
+  <div class="conteudo"><h2 class="titulo">O que fixar para rodar igual</h2>
+    <div class="pilha">
+      <div class="camada" style="grid-row:1"><strong>Seu código</strong><code>analise.py</code></div>
+      <div class="camada" style="grid-row:2"><strong>Bibliotecas</strong><code>pandas==2.2.3</code></div>
+      <div class="camada" style="grid-row:3"><strong>Python</strong><code>3.12</code></div>
+      <div class="camada" style="grid-row:4"><strong>Sistema</strong><code>Debian e pacotes</code></div>
+      <div class="chave passo" data-passo="1" style="grid-column:2; grid-row:1"><strong>Git</strong></div>
+      <div class="chave passo" data-passo="2" style="grid-column:2; grid-row:2"><strong>Ambiente virtual</strong></div>
+      <div class="chave forte passo" data-passo="3" style="grid-column:3; grid-row:2 / span 3"><strong>Contêiner</strong></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="vm" data-modelo="vm-conteiner" data-max-palavras="60">
+  <div class="conteudo"><h2 class="titulo">Contêiner não é máquina virtual</h2>
+    <div class="comparar">
+      <figure><figcaption>Máquinas virtuais</figcaption>
+        <div class="pilha-vm">
+          <div class="lin"><div class="col"><div class="b app">App A</div><div class="b so">Sistema convidado</div></div><div class="col"><div class="b app">App B</div><div class="b so">Sistema convidado</div></div></div>
+          <div class="b">Hipervisor</div><div class="b">Hardware</div>
+        </div>
+      </figure>
+      <figure class="passo" data-passo="1"><figcaption>Contêineres</figcaption>
+        <div class="pilha-vm">
+          <div class="lin"><div class="b app">App A</div><div class="b app">App B</div><div class="b app">App C</div></div>
+          <div class="b">Docker</div><div class="b kernel">Kernel compartilhado</div><div class="b">Hardware</div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="dockerfile" data-modelo="anatomia" data-max-palavras="50">
+  <div class="conteudo"><h2 class="titulo">O que tem num Dockerfile</h2>
+    <div class="anatomia">
+      <div class="aba">Dockerfile</div><div></div>
+      <div class="lin"><code><span><b>FROM</b> python:3.12-slim</span></code><span class="passo" data-passo="1">a imagem de partida</span></div>
+      <div class="lin"><code><span><b>WORKDIR</b> /app</span></code><span class="passo" data-passo="2">a pasta de trabalho</span></div>
+      <div class="lin"><code><span><b>COPY</b> requirements.txt .</span></code><span class="passo" data-passo="3">a lista de bibliotecas</span></div>
+      <div class="lin"><code><span><b>RUN</b> pip install -r requirements.txt</span></code><span class="passo" data-passo="4">instala as bibliotecas</span></div>
+      <div class="lin"><code><span><b>COPY</b> analise.py .</span></code><span class="passo" data-passo="5">o código</span></div>
+      <div class="lin"><code><span><b>CMD</b> ["python", "analise.py"]</span></code><span class="passo" data-passo="6">o que roda ao iniciar</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="compose" data-modelo="anatomia" data-max-palavras="50">
+  <div class="conteudo"><h2 class="titulo">O que tem num compose.yaml</h2>
+    <div class="anatomia">
+      <div class="aba">compose.yaml</div><div></div>
+      <div class="lin"><code><span><b>services</b>:</span></code><span class="passo" data-passo="1">os serviços do sistema</span></div>
+      <div class="lin"><code><span>  <b>analise</b>:</span></code><span class="passo" data-passo="2">um serviço</span></div>
+      <div class="lin"><code><span>    <b>build</b>: .</span></code><span class="passo" data-passo="3">a imagem, deste Dockerfile</span></div>
+      <div class="lin"><code><span>    <b>volumes</b>:</span></code><span class="passo" data-passo="4">arquivos da máquina no contêiner</span></div>
+      <div class="lin"><code><span>      - ./carga.csv:/app/carga.csv</span></code><span></span></div>
+      <div class="lin"><code><span>      - ./analise.py:/app/analise.py</span></code><span></span></div>
+      <div class="lin"><code><span>    <b>environment</b>:</span></code><span class="passo" data-passo="5">variáveis de ambiente</span></div>
+      <div class="lin"><code><span>      <b>SUBSISTEMA</b>: SE</span></code><span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="comandos-docker" data-modelo="comandos-ordem" data-max-palavras="60">
+  <div class="conteudo"><h2 class="titulo">Os comandos do Docker</h2>
+    <div class="grade tres">
+      <div class="cmd passo" data-passo="1"><b>1</b><span class="pre">docker</span><code>build</code><p>monta a imagem</p></div>
+      <div class="cmd passo" data-passo="2"><b>2</b><span class="pre">docker</span><code>images</code><p>lista as imagens</p></div>
+      <div class="cmd passo" data-passo="3"><b>3</b><span class="pre">docker</span><code>run</code><p>roda um contêiner</p></div>
+      <div class="cmd passo" data-passo="4"><b>4</b><span class="pre">docker</span><code>ps</code><p>lista os contêineres</p></div>
+      <div class="cmd passo" data-passo="5"><b>5</b><span class="pre">docker compose</span><code>up</code><p>sobe o que o compose.yaml descreve</p></div>
+      <div class="cmd passo" data-passo="6"><b>6</b><span class="pre">docker compose</span><code>down</code><p>derruba tudo</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="mapa-web" data-modelo="mapa-repositorio">
+  <div class="conteudo"><h2 class="titulo">Da máquina para a web</h2>
+    <div class="mapa" data-mapa="web"></div>
+  </div>
+</section>
+
+<section class="slide" id="nuvem" data-modelo="localhost-web">
+  <div class="conteudo"><h2 class="titulo">Do localhost para a web</h2>
+    <div class="sinc">
+      <svg class="setas" viewBox="0 0 1388 420" aria-hidden="true">
+        <defs><marker id="ponta-nuvem" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--vermelho-marca)"/></marker></defs>
+        <g class="passo" data-passo="1"><line x1="414" y1="200" x2="506" y2="200" style="stroke:var(--vermelho-marca); stroke-width:5" marker-end="url(#ponta-nuvem)"/><text x="460" y="180" text-anchor="middle" style="font-size:28px; font-weight:bold; fill:var(--cinza-escuro)">deploy</text></g>
+        <g class="passo" data-passo="2">
+          <line x1="1176" y1="65" x2="1112" y2="160" style="stroke:var(--vermelho-marca); stroke-width:5" marker-end="url(#ponta-nuvem)"/>
+          <line x1="1176" y1="205" x2="1112" y2="205" style="stroke:var(--vermelho-marca); stroke-width:5" marker-end="url(#ponta-nuvem)"/>
+          <line x1="1176" y1="345" x2="1112" y2="250" style="stroke:var(--vermelho-marca); stroke-width:5" marker-end="url(#ponta-nuvem)"/>
+        </g>
+      </svg>
+      <div class="tela" style="left:0; top:80px; width:400px; height:240px"><span class="endereco">localhost:8000</span><span class="pagina"></span><span class="pagina"></span></div>
+      <div class="caixa repo passo" data-passo="1" style="left:516px; top:90px; width:590px; height:220px"><span class="hub">Nuvem</span><span class="endereco">https://analise.example.com</span></div>
+      <div class="tela mini passo" data-passo="2" style="left:1186px; top:20px; width:202px; height:90px"></div>
+      <div class="tela mini passo" data-passo="2" style="left:1186px; top:160px; width:202px; height:90px"></div>
+      <div class="tela mini passo" data-passo="2" style="left:1186px; top:300px; width:202px; height:90px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="automacao" data-modelo="automacao" data-max-palavras="60">
+  <div class="conteudo"><h2 class="titulo">Automação: cada push publica o site</h2>
+    <div class="duas">
+      <div class="etapas">
+        <div class="e"><strong>git push</strong><span>no main</span></div><b>↓</b>
+        <div class="e passo" data-passo="1"><strong>GitHub Actions</strong><span>verifica o contraste e gera o site</span></div><b class="passo" data-passo="1">↓</b>
+        <div class="e fim passo" data-passo="2"><strong>GitHub Pages</strong><span>rmnicola.github.io/pecege-ons</span></div>
+      </div>
+      <div data-codigo="actions" data-arquivo=".github/workflows/pages.yml (trecho)" data-linguagem="YAML"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide encerramento sem-numero" id="encerramento">
+  <div class="conteudo"><h2 class="titulo">Obrigado!</h2><p class="contato">Rodrigo Nicola</p></div>
+  <img class="edificio" src="../../design-system/assets/img/edificio-pecege.svg" alt="">
+  <img class="simbolo-edificio" src="../../design-system/assets/img/simbolo-pecege.svg" alt="Pecege">
+</section>
+
+<section class="slide referencias" id="referencias" data-max-palavras="190">
+  <div class="conteudo"><h2 class="titulo">Referências e dados</h2><div class="lista-referencias">
+    <p>Chacon, S.; Straub, B. (2014). <a href="https://git-scm.com/book/pt-br/v2">Pro Git</a>. 2ª ed. Apress. Em português, gratuito.</p>
+    <p>Software Carpentry. <a href="https://swcarpentry.github.io/git-novice/">Version Control with Git</a>.</p>
+    <p>Wilson, G. et al. (2017). <a href="https://doi.org/10.1371/journal.pcbi.1005510">Good enough practices in scientific computing</a>. PLOS Computational Biology, 13(6).</p>
+    <p>GitHub Docs: <a href="https://docs.github.com/pt/pull-requests">pull requests</a> · <a href="https://docs.github.com/pt/authentication/connecting-to-github-with-ssh">conectar com SSH</a> · <a href="https://docs.github.com/pt/actions">GitHub Actions</a></p>
+    <p>Docker Docs: <a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/">o que é um contêiner</a> · <a href="https://docs.docker.com/reference/dockerfile/">Dockerfile</a> · <a href="https://docs.docker.com/reference/compose-file/">Compose</a></p>
+    <p>Python: <a href="https://docs.python.org/pt-br/3/library/venv.html">venv</a> · <a href="https://peps.python.org/pep-0668/">PEP 668</a> (externally-managed-environment)</p>
+    <p><a href="https://12factor.net/pt_br/">The Twelve-Factor App</a></p>
+    <p>ONS — <a href="https://dados.ons.org.br/dataset/curva-carga">Curva de Carga Horária</a>, arquivo de 2025, extraído em 29/10/2026</p>
+  </div></div>
+</section>
+
+<script src="../../design-system/js/codigo.js"></script>
+<script>
+  window.PECEGE_DS = '../../design-system';
+
+  // Mapa do repositório: fonte única do slide inicial (montado peça por peça) e das aberturas
+  // de bloco (tudo visível, só o bloco em destaque). data-grupo diz a que bloco cada peça pertence.
+  function mapa(n, passos) {
+    const a = (passo, grupo, cls = '') => {
+      const classes = [cls, passos ? 'passo' : ''].filter(Boolean).join(' ');
+      return `${classes ? `class="${classes}" ` : ''}data-grupo="${grupo}"${passos ? ` data-passo="${passo}"` : ''}`;
+    };
+    const ponta = `url(#ponta-mapa-${n})`;
+    return `<svg class="setas" viewBox="0 0 1388 460" aria-hidden="true">
+        <defs><marker id="ponta-mapa-${n}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--vermelho-marca)"/></marker></defs>
+        <g style="stroke:var(--vermelho-marca); stroke-width:5">
+          <line ${a(1, 'git')} x1="226" y1="150" x2="350" y2="150" marker-end="${ponta}"/>
+          <line ${a(2, 'git')} x1="766" y1="150" x2="910" y2="150" marker-end="${ponta}"/>
+          <line ${a(4, 'web')} x1="560" y1="246" x2="560" y2="350" marker-end="${ponta}"/>
+          <line ${a(5, 'web')} x1="766" y1="410" x2="910" y2="410" marker-end="${ponta}"/>
+        </g>
+        <g style="font-size:28px; font-weight:bold; fill:var(--cinza-escuro)" text-anchor="middle">
+          <text ${a(1, 'git')} x="289" y="130">git push</text>
+          <text ${a(2, 'git')} x="838" y="130">git pull</text>
+        </g>
+      </svg>
+      <div ${a(1, 'git', 'caixa')} style="left:0; top:100px; width:220px; height:100px"><strong>Professor</strong></div>
+      <div ${a(0, 'git web', 'caixa repo')} style="left:360px; top:60px; width:400px; height:180px"><span class="hub">GitHub</span><strong>pecege-ons</strong></div>
+      <div ${a(2, 'git docker', 'caixa vm')} style="left:920px; top:0; width:468px; height:300px">
+        <p class="rotulo-termo">Máquina de cada aluno</p>
+        <div ${a(3, 'docker', 'cont')}>playground</div>
+        <div ${a(3, 'docker', 'cont')}>banco</div>
+        <div ${a(3, 'docker', 'cont')}>rustfs</div>
+      </div>
+      <div ${a(4, 'web', 'caixa')} style="left:360px; top:360px; width:400px; height:100px"><strong>GitHub Actions</strong></div>
+      <div ${a(5, 'web', 'caixa')} style="left:920px; top:360px; width:468px; height:100px"><strong>Site do curso</strong></div>`;
+  }
+  document.querySelectorAll('[data-mapa]').forEach((alvo, n) => {
+    const foco = alvo.dataset.mapa;
+    alvo.innerHTML = mapa(n, !foco);
+    if (foco) alvo.querySelectorAll('[data-grupo]').forEach(peca => {
+      if (!peca.dataset.grupo.split(' ').includes(foco)) peca.classList.add('apagado');
+    });
+  });
+
+  // Trechos de código: fonte única para os blocos e as ajudas (?). Espelham os passos a passo git.json e docker.json.
+  const CODIGOS = {
+    extrair1: { codigo:`import os
+from urllib.request import urlretrieve
+
+URL = ".../CURVA_CARGA_2025.csv"
+DESTINO = "dados/curva_carga_2025.csv"
+
+os.makedirs("dados", exist_ok=True)
+urlretrieve(URL, DESTINO)
+print("Baixado:", DESTINO)` },
+    extrair2: { codigo:`import os
+from urllib.request import urlretrieve
+
+URL = ".../CURVA_CARGA_2025.csv"
+DESTINO = "dados/curva_carga_2025.csv"
+
+os.makedirs("dados", exist_ok=True)
+urlretrieve(URL, DESTINO)
+with open(DESTINO, encoding="utf-8") as arquivo:
+    linhas = sum(1 for _ in arquivo) - 1
+print("Baixado:", DESTINO, "com", linhas, "linhas")`, novas:[8, 9, 10] },
+    actions: { codigo:`on:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python tools/verificar_contraste.py
+      - run: python tools/gerar_site.py` }
+  };
+  document.querySelectorAll('[data-codigo]').forEach(alvo => {
+    const c = CODIGOS[alvo.dataset.codigo];
+    window.PECEGE_CODIGO.montar(alvo, { codigo:c.codigo, arquivo:alvo.dataset.arquivo, linguagem:alvo.dataset.linguagem || 'Python', ajudas:c.ajudas || [] });
+    // Linhas novas em relação à versão anterior, marcadas na margem.
+    (c.novas || []).forEach(n => alvo.querySelectorAll('.codigo-linha')[n].classList.add('nova'));
+  });
+
+  const SVG = 'http://www.w3.org/2000/svg';
+  const el = (pai, tag, attrs = {}, texto) => {
+    const e = document.createElementNS(SVG, tag);
+    Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
+    if (texto !== undefined) e.textContent = texto;
+    pai.append(e); return e;
+  };
+
+  // Versionar: quatro commits, um por passo (5 a 8).
+  (function (svg) {
+    const xs = [110, 450, 790, 1130], y = 40, msgs = ['Baixa os dados', 'Conta as linhas', 'Resumo mensal', 'Carrega no banco'];
+    xs.forEach((x, k) => {
+      const g = el(svg, 'g', { class:'passo', 'data-passo':5 + k });
+      if (k) el(g, 'line', { x1:xs[k - 1] + 26, y1:y, x2:x - 26, y2:y, stroke:'var(--cinza-escuro)', 'stroke-width':6 });
+      el(g, 'circle', { cx:x, cy:y, r:26, fill:'var(--vermelho-marca)' });
+      el(g, 'text', { x, y:y + 72, 'text-anchor':'middle', 'font-size':30, fill:'var(--cinza-escuro)' }, msgs[k]);
+    });
+  })(document.querySelector('#versionar svg'));
+
+
+  // Branch: três commits no main, a branch leia-me e o merge.
+  (function (svg) {
+    const yMain = 150, yRamo = 340, r = 26;
+    const rotulo = (g, x, y, texto, escuro) => {
+      const w = texto.length * 17 + 28;
+      el(g, 'rect', { x:x, y:y - 24, width:w, height:42, rx:8, fill:escuro ? 'var(--cinza-escuro)' : 'var(--vermelho-marca)' });
+      el(g, 'text', { x:x + w / 2, y:y + 7, 'text-anchor':'middle', 'font-size':28, 'font-weight':'bold', 'font-family':'var(--f-codigo)', fill:'var(--branco)' }, texto);
+    };
+    const bola = (g, x, y, cor, hash) => {
+      el(g, 'circle', { cx:x, cy:y, r, fill:cor, stroke:'var(--fundo)', 'stroke-width':6 });
+      el(g, 'text', { x, y:y + r + 40, 'text-anchor':'middle', 'font-size':28, 'font-family':'var(--f-codigo)', fill:'var(--cinza-texto)' }, hash);
+    };
+    const xs = [120, 360, 600];
+    el(svg, 'line', { x1:xs[0], y1:yMain, x2:xs[2], y2:yMain, stroke:'var(--cinza-escuro)', 'stroke-width':8 });
+    const g1 = el(svg, 'g', { class:'passo', 'data-passo':1 });
+    el(g1, 'path', { d:`M${xs[2]},${yMain} C${xs[2] + 120},${yMain} ${780},${yRamo} ${880},${yRamo}`, fill:'none', stroke:'var(--vermelho-marca)', 'stroke-width':8 });
+    bola(g1, 880, yRamo, 'var(--vermelho-marca)', 'b681607');
+    rotulo(g1, 940, yRamo, 'leia-me', false);
+    el(g1, 'text', { x:880, y:yRamo + r + 80, 'text-anchor':'middle', 'font-size':28, fill:'var(--cinza-escuro)' }, 'Explica o projeto no README');
+    const g2 = el(svg, 'g', { class:'passo', 'data-passo':2 });
+    el(g2, 'line', { x1:xs[2], y1:yMain, x2:1160, y2:yMain, stroke:'var(--cinza-escuro)', 'stroke-width':8 });
+    el(g2, 'path', { d:`M880,${yRamo} C${1000},${yRamo} ${1040},${yMain} ${1160},${yMain}`, fill:'none', stroke:'var(--vermelho-marca)', 'stroke-width':8 });
+    bola(g2, 1160, yMain, 'var(--cinza-escuro)', 'bb6bd93');
+    el(g2, 'text', { x:1160, y:yMain - 50, 'text-anchor':'middle', 'font-size':28, 'font-weight':'bold', fill:'var(--vermelho-marca)' }, 'merge');
+    xs.forEach((x, k) => bola(svg, x, yMain, 'var(--cinza-escuro)', ['3b90ac5', '7236f41', 'a9990ec'][k]));
+    rotulo(svg, 20, 60, 'main', true);
+  })(document.querySelector('#branch .grafo'));
+
+  const AGENDA = ['Por trás do playground', 'Git e GitHub', 'Intervalo', 'Docker e Compose', 'Da máquina para a web'];
+  document.querySelectorAll('.agenda').forEach(slide => {
+    const atual = Number(slide.dataset.agora);
+    const itens = slide.querySelector('.itens');
+    const rotulo = document.createElement('p');
+    rotulo.className = 'rotulo-agenda'; rotulo.textContent = 'Agenda';
+    itens.append(rotulo);
+    AGENDA.forEach((itemAgenda, i) => {
+      const item = document.createElement('p');
+      item.className = 'item' + (i === atual ? ' agora' : i < atual ? ' passou' : '');
+      const numero = document.createElement('span');
+      numero.className = 'marcador'; numero.textContent = String(i + 1).padStart(2, '0');
+      item.append(numero, document.createTextNode(itemAgenda));
+      itens.append(item);
+    });
+  });
+</script>
+<script src="../../design-system/js/deck.js"></script>
+</body></html>

@@ -14,6 +14,7 @@ Aulas com "rascunho": true ficam fora do site publicado.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import http.server
 import json
 import re
@@ -28,6 +29,8 @@ from verificar_contraste import temas
 RAIZ = Path(__file__).resolve().parents[1]
 PREVIA = False  # --previa: inclui rascunhos
 SAIDA = RAIZ / "_site"
+# Versão do CSS no link: quando o estilo muda, o navegador baixa de novo em vez de usar o arquivo em cache.
+VERSAO_CSS = hashlib.sha256((RAIZ / "site" / "estilo.css").read_bytes()).hexdigest()[:10]
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 # Links do conteúdo da aula abrem em outra aba; a navegação entre páginas do site, não.
 NOVA_ABA = ' target="_blank" rel="noopener"'
@@ -127,7 +130,7 @@ def pagina(curso: dict, titulo: str, corpo: str, raiz: str) -> str:
 <title>{escape(titulo)}</title>
 <meta name="description" content="{escape(curso['descricao'])}">
 {FONTES}
-<link rel="stylesheet" href="{raiz}estilo.css">
+<link rel="stylesheet" href="{raiz}estilo.css?v={VERSAO_CSS}">
 </head>
 <body>
 <div class="moldura">
@@ -280,39 +283,101 @@ def gerar_aula(curso: dict, aula: dict) -> str:
     return pagina(curso, f"{aula['titulo']} · {curso['instituicao']}", "\n".join(partes), "../../")
 
 
+SELETOR = """<script>
+/* Seletor de versão (como as abas do Starlight): mostra só os trechos da versão escolhida.
+   A escolha vem de ?versao=, senão da última escolha neste navegador, senão da primeira versão. */
+(() => {
+  const raiz = document.documentElement, botoes = [...document.querySelectorAll(".seletor button")];
+  const ids = botoes.map(b => b.dataset.v), CHAVE = "variante-guia";
+  const ler = () => { try { return localStorage.getItem(CHAVE); } catch (e) { return null; } };
+  const escolher = (v, guardar) => {
+    raiz.dataset.variante = v;
+    botoes.forEach(b => b.setAttribute("aria-selected", b.dataset.v === v ? "true" : "false"));
+    if (guardar) { try { localStorage.setItem(CHAVE, v); } catch (e) {} history.replaceState(null, "", "?versao=" + v + location.hash); }
+  };
+  const pedida = new URLSearchParams(location.search).get("versao");
+  escolher([pedida, ler()].find(v => ids.includes(v)) || ids[0], false);
+  botoes.forEach(b => b.addEventListener("click", () => escolher(b.dataset.v, true)));
+})();
+</script>"""
+
+
 def gerar_preparacao(curso: dict, aula: dict, prep: dict) -> str:
-    """Passo a passo no padrão Steps do Starlight: círculos numerados ligados por uma linha."""
-    topo = f"""<section class="secao">
-<p class="rotulo"><a href="../">{escape(aula['titulo'])}</a> · {data_curta(aula['data'])}</p>
-<h1>{escape(prep['titulo'])}</h1>
-<p>{inline(prep['resumo'])}</p>
-{f"<p>{inline(prep['contexto'])}</p>" if prep.get('contexto') else ''}
-</section>"""
-    etapas = []
-    for n, passo in enumerate(prep["passos"], 1):
+    """Passo a passo no padrão Steps do Starlight: círculos numerados ligados por uma linha.
+
+    Com "variantes" ([{"id", "rotulo"}], por exemplo uma versão simplificada e uma estendida), a página ganha um
+    seletor ao lado do título. Um passo com "so": id só aparece naquela variante (a numeração se ajusta); um passo com
+    "variantes": {id: {campos}} troca esses campos conforme a variante; um problema com um terceiro item (o id) só
+    aparece naquela variante. O resumo também aceita "variantes": {id: texto}."""
+    variantes = prep.get("variantes", [])
+
+    def por_variante(gerar, dados: dict) -> str:
+        """Gera o trecho uma vez, ou uma vez por variante quando ele muda com a variante."""
+        if not (variantes and "variantes" in dados):
+            return gerar(dados)
+        return "".join(f'<div class="variante" data-variante="{escape(v["id"])}">'
+                       f'{gerar({**dados, **dados["variantes"].get(v["id"], {})})}</div>' for v in variantes)
+
+    def gerar_passo(passo: dict) -> str:
         miolo = [f'<h2>{escape(passo["titulo"])}</h2>']
         textos = passo.get("texto", [])
         if len(textos) > 1:
             miolo.append('<ul class="lista">' + "".join(f"<li>{inline(t)}</li>" for t in textos) + "</ul>")
         elif textos:
             miolo.append(f"<p>{inline(textos[0])}</p>")
-        if passo.get("comandos"):
-            miolo.append(comando(passo["comandos"]))
+        # O arquivo vem antes dos comandos: primeiro se escreve, depois se roda.
         if passo.get("codigo"):
             miolo.append(codigo(passo["codigo"], passo.get("arquivo", "")))
+        if passo.get("comandos"):
+            miolo.append(comando(passo["comandos"]))
         if passo.get("saida"):
             miolo.append(saida(passo["saida"]))
         miolo += [f"<p>{inline(t)}</p>" for t in passo.get("depois", [])]
         if passo.get("aviso"):
             miolo.append(f'<p class="aviso"><strong>Atenção</strong> {inline(passo["aviso"])}</p>')
-        etapas.append(f'<li class="etapa" id="passo-{n}">{"".join(miolo)}</li>')
-    partes = [topo, f'<section class="secao"><ol class="etapas">{"".join(etapas)}</ol></section>']
+        return "".join(miolo)
+
+    seletor, estilo = "", ""
+    if variantes:
+        botoes = "".join(f'<button type="button" role="tab" data-v="{escape(v["id"])}" aria-selected="{"true" if k == 0 else "false"}">'
+                         f'{escape(v["rotulo"])}</button>' for k, v in enumerate(variantes))
+        seletor = f'<div class="seletor" role="tablist" aria-label="Versão">{botoes}</div>'
+        primeira = escape(variantes[0]["id"])
+        regras = "".join(f'html[data-variante="{escape(v["id"])}"] .variante[data-variante="{escape(v["id"])}"] {{ display: block; }}' for v in variantes)
+        # A linha que liga os passos para no último passo visível de cada variante.
+        ultimos = "".join(
+            f'html[data-variante="{escape(v["id"])}"] #passo-{n}::after{", html:not([data-variante]) #passo-" + str(n) + "::after" if k == 0 else ""} {{ display: none; }}'
+            for k, v in enumerate(variantes)
+            for n in [max(i for i, p in enumerate(prep["passos"], 1) if p.get("so") in (None, v["id"]))])
+        estilo = (f'<style>.variante {{ display: none; }} html:not([data-variante]) .variante[data-variante="{primeira}"] {{ display: block; }}'
+                  f'{regras}{ultimos}</style>')
+    resumo = prep["resumo"]
+    resumo_html = por_variante(lambda d: f"<p>{inline(d['resumo'])}</p>",
+                               {"resumo": resumo} if isinstance(resumo, str) else
+                               {"resumo": "", "variantes": {k: {"resumo": t} for k, t in resumo.items()}})
+    topo = f"""<section class="secao">
+<p class="rotulo"><a href="../">{escape(aula['titulo'])}</a> · {data_curta(aula['data'])}</p>
+<div class="titulo-guia"><h1>{escape(prep['titulo'])}</h1>{seletor}</div>
+{resumo_html}
+{f"<p>{inline(prep['contexto'])}</p>" if prep.get('contexto') else ''}
+</section>"""
+    etapas = []
+    for n, passo in enumerate(prep["passos"], 1):
+        so = f' variante" data-variante="{escape(passo["so"])}' if passo.get("so") else ""
+        etapas.append(f'<li class="etapa{so}" id="passo-{n}">{por_variante(gerar_passo, passo)}</li>')
+    partes = [estilo + topo, f'<section class="secao"><ol class="etapas">{"".join(etapas)}</ol></section>']
     if prep.get("problemas"):
-        itens = "".join(f'<li><p class="sintoma">{inline(a)}</p><p>{inline(b)}</p></li>' for a, b in prep["problemas"])
+        itens = []
+        for problema in prep["problemas"]:
+            sintoma, solucao, *so = problema
+            item = f'<li><p class="sintoma">{inline(sintoma)}</p><p>{inline(solucao)}</p></li>'
+            itens.append(item.replace("<li>", f'<li class="variante" data-variante="{escape(so[0])}">', 1) if so else item)
         fecho = f'<p class="rotulo">{inline(prep["fechamento"])}</p>' if prep.get("fechamento") else ""
-        partes.append(f'<section class="secao"><h2>Se algo der errado</h2><ul class="problemas">{itens}</ul>{fecho}</section>')
+        partes.append(f'<section class="secao"><h2>Se algo der errado</h2><ul class="problemas">{"".join(itens)}</ul>{fecho}</section>')
     if prep.get("dia_da_aula"):
         partes.append(f'<section class="secao"><h2>No dia da aula</h2>{comando(prep["dia_da_aula"])}</section>')
+    if variantes:
+        partes.append(SELETOR)
     return pagina(curso, f"{prep['titulo']} · {aula['titulo']}", "\n".join(partes), "../../../")
 
 

@@ -185,9 +185,19 @@ p { margin: 0.75rem 0 0; }
 .etapa::after { content: ""; position: absolute; left: calc(1.125rem - 1px); top: 2.85rem; bottom: 0.6rem; border-left: 2px solid var(--borda-fraca); }
 .etapa:last-child { padding-bottom: 0; }
 .etapa:last-child::after { display: none; }
-.etapa > h2 { font-size: 1.375rem; line-height: 2.25rem; margin: 0 0 0.5rem; }
-.etapa > * + * { margin-top: 1rem; }
+.etapa > h2, .etapa > .variante > h2 { font-size: 1.375rem; line-height: 2.25rem; margin: 0 0 0.5rem; }
+.etapa > * + *, .etapa > .variante > * + * { margin-top: 1rem; }
 .etapa > .codigo + p, .etapa > .codigo + .codigo { margin-top: 1rem; }
+.etapa > .variante + .variante { margin-top: 0; }
+
+/* Seletor de versão ao lado do título do guia (como as abas do Starlight) */
+.titulo-guia { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; }
+.seletor { display: flex; flex-wrap: wrap; gap: 0 1.25rem; border-bottom: 1px solid var(--borda-fraca); }
+.seletor button { font: inherit; font-size: var(--t-pequeno); padding: 0.25rem 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent;
+  background: none; color: var(--texto); cursor: pointer; }
+.seletor button:hover { color: var(--texto-forte); }
+.seletor button[aria-selected="true"] { color: var(--texto-forte); border-bottom-color: var(--texto-forte); }
+.seletor button:focus-visible { outline: 2px solid var(--texto-forte); outline-offset: 2px; }
 .lista { margin: 0; padding-left: 1.25rem; }
 .lista li { margin: 0.35rem 0; }
 code { font-family: var(--fonte); color: var(--texto-forte); }
@@ -227,4 +237,12 @@ p code, li code { background: var(--fundo-fraco); border: 1px solid var(--borda-
   content: "Copiado!"; position: absolute; right: calc(100% + 0.5rem); top: 50%; transform: translateY(-50%);
   padding: 0.1rem 0.5rem; border-radius: 4px; background: var(--fundo-forte); color: var(--texto-invertido);
   font: var(--t-pequeno)/1.6 var(--fonte); white-space: nowrap;
+}
+
+/* Impressão e PDF dos passos a passo: só a versão escolhida, sem botões, com as cores dos blocos */
+@media print {
+  html { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .copiar, .seletor button[aria-selected="false"] { display: none; }
+  .codigo, .aviso, .problemas li { break-inside: avoid; }
+  .etapa > h2 { break-after: avoid; }
 }

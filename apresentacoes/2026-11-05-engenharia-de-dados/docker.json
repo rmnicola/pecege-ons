@@ -1,0 +1,348 @@
+{
+  "titulo": "Docker e Compose",
+  "variantes": [
+    {
+      "id": "simplificada",
+      "rotulo": "Simplificada"
+    },
+    {
+      "id": "estendida",
+      "rotulo": "Estendida"
+    }
+  ],
+  "resumo": {
+    "simplificada": "Para acompanhar a aula, na máquina virtual e fora do playground: um programa de três linhas com pandas que precisa rodar igual em qualquer máquina. Ambiente virtual, contêiner e Compose.",
+    "estendida": "A mesma história, contada passo a passo, para refazer com calma depois da aula. Um programa de três linhas com pandas que precisa rodar igual em qualquer máquina: primeiro com um ambiente virtual, depois com um contêiner e, por fim, com o Compose. No fim, o projeto vira um repositório organizado."
+  },
+  "passos": [
+    {
+      "titulo": "Um programa com pandas",
+      "texto": [
+        "Numa pasta nova, baixe a Curva de Carga Horária de 2025 do ONS."
+      ],
+      "variantes": {
+        "estendida": {
+          "texto": [
+            "Você quer resumir a Curva de Carga Horária de 2025 do ONS com pandas, e quer que qualquer pessoa consiga rodar a mesma análise. Comece numa pasta nova, com os dados."
+          ]
+        }
+      },
+      "comandos": "mkdir ~/analise\ncd ~/analise\ncurl -o carga.csv https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/curva-carga-ho/CURVA_CARGA_2025.csv",
+      "depois": [
+        "No VS Code, abra a pasta: **File → Open Folder…** → `analise`."
+      ]
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Escreva, rode e tente instalar",
+      "texto": [
+        "Crie `analise.py`, rode e tente instalar o pandas:"
+      ],
+      "arquivo": "analise.py",
+      "codigo": "import pandas as pd\n\ncarga = pd.read_csv(\"carga.csv\", sep=\";\")\nprint(carga.describe())",
+      "comandos": "python3 analise.py\npip install pandas",
+      "saida": "ModuleNotFoundError: No module named 'pandas'\nerror: externally-managed-environment",
+      "depois": [
+        "`pip: command not found` dá no mesmo: o Python do sistema pertence ao Ubuntu (PEP 668)."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Escreva a análise",
+      "texto": [
+        "Crie `analise.py`: carrega o CSV e resume os números."
+      ],
+      "arquivo": "analise.py",
+      "codigo": "import pandas as pd\n\ncarga = pd.read_csv(\"carga.csv\", sep=\";\")\nprint(carga.describe())"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Rode",
+      "comandos": "python3 analise.py",
+      "saida": "ModuleNotFoundError: No module named 'pandas'"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Tente instalar o pandas",
+      "comandos": "pip install pandas",
+      "saida": "error: externally-managed-environment\n\n× This environment is externally managed\n…",
+      "depois": [
+        "Se a resposta for `pip: command not found`, dá no mesmo. O Python do sistema pertence ao Ubuntu, e mexer nele pode quebrar programas do próprio sistema (PEP 668)."
+      ]
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Resolva com um ambiente virtual",
+      "texto": [
+        "Um ambiente virtual é uma pasta com Python e bibliotecas só deste projeto. `pip freeze` anota as versões exatas."
+      ],
+      "comandos": "python3 -m venv .venv\nsource .venv/bin/activate\npip install pandas==2.2.3\npython analise.py\npip freeze > requirements.txt\ndeactivate",
+      "saida": "       val_cargaenergiahomwmed\ncount             35040.000000\nmean              19902.226693\nstd               14632.156268\nmin                6015.876000\n25%                9502.210000\n50%               13515.296500\n75%               24450.970750\nmax               62149.885000",
+      "depois": [
+        "Funciona, mas só fixa as bibliotecas: a versão do Python, o sistema e outros serviços continuam sendo os da máquina."
+      ],
+      "aviso": "Se aparecer `ensurepip is not available`, rode `sudo apt install -y python3-venv` e repita o primeiro comando."
+    },
+    {
+      "so": "estendida",
+      "titulo": "Crie um ambiente virtual",
+      "texto": [
+        "Um ambiente virtual é uma pasta com um Python e bibliotecas só deste projeto."
+      ],
+      "comandos": "python3 -m venv .venv",
+      "aviso": "Se aparecer `ensurepip is not available`, instale o pacote do Ubuntu com `sudo apt install -y python3-venv` e repita o comando."
+    },
+    {
+      "so": "estendida",
+      "titulo": "Ative e instale",
+      "texto": [
+        "Com o ambiente ativo, o prompt começa com `(.venv)` e `python` e `pip` passam a ser os da pasta."
+      ],
+      "comandos": "source .venv/bin/activate\npip install pandas==2.2.3\npython analise.py",
+      "saida": "       val_cargaenergiahomwmed\ncount             35040.000000\nmean              19902.226693\nstd               14632.156268\nmin                6015.876000\n25%                9502.210000\n50%               13515.296500\n75%               24450.970750\nmax               62149.885000"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Anote as versões",
+      "texto": [
+        "`pip freeze` lista tudo o que está instalado no ambiente, com a versão exata. Quem receber o `requirements.txt` instala o mesmo com `pip install -r requirements.txt`."
+      ],
+      "comandos": "pip freeze > requirements.txt\ncat requirements.txt",
+      "saida": "numpy==2.5.4\npandas==2.2.3\npython-dateutil==4.0.0\npytz==2026.6\ntzdata==2026.6",
+      "depois": [
+        "As versões das dependências podem ser outras na sua máquina: são as mais novas compatíveis no dia."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "O que o ambiente virtual não resolve",
+      "texto": [
+        "A versão do Python é a da máquina: quem tiver outra versão roda com outra.",
+        "Pacotes do sistema, como drivers de banco, ficam de fora.",
+        "Cada pessoa precisa criar o ambiente e instalar tudo de novo.",
+        "Um banco ou outro serviço que o programa use também fica de fora."
+      ],
+      "comandos": "deactivate\npython3 --version",
+      "saida": "Python 3.12.3",
+      "depois": [
+        "E se desse para fixar o ambiente inteiro: sistema, Python e bibliotecas?"
+      ]
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Escreva a receita e construa a imagem",
+      "texto": [
+        "Crie `Dockerfile`, sem extensão, e construa a imagem:"
+      ],
+      "arquivo": "Dockerfile",
+      "codigo": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY analise.py .\nCMD [\"python\", \"analise.py\"]",
+      "comandos": "docker build -t analise ."
+    },
+    {
+      "so": "estendida",
+      "titulo": "Escreva a receita",
+      "texto": [
+        "Crie `Dockerfile`, sem extensão. Cada linha é uma etapa da construção da imagem."
+      ],
+      "arquivo": "Dockerfile",
+      "codigo": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY analise.py .\nCMD [\"python\", \"analise.py\"]",
+      "depois": [
+        "`FROM` parte de uma imagem pronta do Docker Hub, com Debian e Python 3.12. O `requirements.txt` é o do ambiente virtual."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Construa a imagem",
+      "texto": [
+        "O `.` é a pasta com o `Dockerfile`; `-t` dá nome à imagem. Na primeira vez, leva um ou dois minutos."
+      ],
+      "comandos": "docker build -t analise .\ndocker images analise"
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Rode o contêiner",
+      "texto": [
+        "O CSV não está na imagem. O `-v` mostra o arquivo da máquina dentro do contêiner; o `--rm` apaga o contêiner no fim."
+      ],
+      "comandos": "docker run analise\ndocker run --rm -v \"$PWD/carga.csv:/app/carga.csv\" analise",
+      "saida": "FileNotFoundError: [Errno 2] No such file or directory: 'carga.csv'\n       val_cargaenergiahomwmed\ncount             35040.000000\nmean              19902.226693\nstd               14632.156268\nmin                6015.876000\n25%                9502.210000\n50%               13515.296500\n75%               24450.970750\nmax               62149.885000"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Rode o contêiner",
+      "comandos": "docker run analise",
+      "saida": "FileNotFoundError: [Errno 2] No such file or directory: 'carga.csv'",
+      "depois": [
+        "O CSV não está na imagem: o Dockerfile só copiou `analise.py`. E é bom que não esteja: os dados mudam, a imagem não."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Leve o CSV para dentro",
+      "texto": [
+        "O `-v` mostra um arquivo da máquina dentro do contêiner: `origem:destino`."
+      ],
+      "comandos": "docker run -v \"$PWD/carga.csv:/app/carga.csv\" analise",
+      "saida": "       val_cargaenergiahomwmed\ncount             35040.000000\nmean              19902.226693\nstd               14632.156268\nmin                6015.876000\n25%                9502.210000\n50%               13515.296500\n75%               24450.970750\nmax               62149.885000"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Limpe o que sobrou",
+      "texto": [
+        "Cada `docker run` deixou um contêiner parado para trás."
+      ],
+      "comandos": "docker ps -a --filter ancestor=analise\ndocker rm $(docker ps -aq --filter ancestor=analise)",
+      "saida": "CONTAINER ID   IMAGE     COMMAND                CREATED   STATUS\n89178d6c38f3   analise   \"python analise.py\"   …         Exited (0) …\nb65942a58833   analise   \"python analise.py\"   …         Exited (1) …",
+      "depois": [
+        "Daqui em diante, `--rm` apaga o contêiner quando ele termina."
+      ]
+    },
+    {
+      "titulo": "Mude o código sem reconstruir",
+      "texto": [
+        "Agora a análise aceita um subsistema pela variável de ambiente `SUBSISTEMA`. Troque o conteúdo de `analise.py` por:"
+      ],
+      "arquivo": "analise.py",
+      "codigo": "import os\n\nimport pandas as pd\n\ncarga = pd.read_csv(\"carga.csv\", sep=\";\")\nsubsistema = os.environ.get(\"SUBSISTEMA\")\nif subsistema:\n    carga = carga[carga[\"id_subsistema\"] == subsistema]\nprint(carga.describe())"
+    },
+    {
+      "titulo": "Rode com o código novo",
+      "texto": [
+        "A imagem tem a versão antiga do código. Em vez de reconstruir, monte também o `analise.py` da máquina, e passe a variável com `-e`."
+      ],
+      "comandos": "docker run --rm \\\n  -v \"$PWD/carga.csv:/app/carga.csv\" \\\n  -v \"$PWD/analise.py:/app/analise.py\" \\\n  -e SUBSISTEMA=SE \\\n  analise",
+      "saida": "       val_cargaenergiahomwmed\ncount              8760.000000\nmean              44225.909113\nstd                6288.714991\nmin               29591.554000\n25%               39407.437500\n50%               44347.315500\n75%               48845.600750\nmax               62149.885000",
+      "depois": [
+        "Funcionou, mas o comando ficou comprido. E cada pessoa precisa digitar igualzinho."
+      ]
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Troque o comando por um arquivo",
+      "texto": [
+        "Crie `compose.yaml`: cada opção do `docker run` virou uma linha. Suba e derrube:"
+      ],
+      "arquivo": "compose.yaml",
+      "codigo": "services:\n  analise:\n    build: .\n    volumes:\n      - ./carga.csv:/app/carga.csv\n      - ./analise.py:/app/analise.py\n    environment:\n      SUBSISTEMA: SE",
+      "comandos": "docker compose up --build\ndocker compose down",
+      "saida": "analise-1  |        val_cargaenergiahomwmed\nanalise-1  | count              8760.000000\n…\nanalise-1 exited with code 0"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Escreva o comando num arquivo",
+      "texto": [
+        "Crie `compose.yaml`. Cada opção do `docker run` virou uma linha."
+      ],
+      "arquivo": "compose.yaml",
+      "codigo": "services:\n  analise:\n    build: .\n    volumes:\n      - ./carga.csv:/app/carga.csv\n      - ./analise.py:/app/analise.py\n    environment:\n      SUBSISTEMA: SE"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Suba com o Compose",
+      "texto": [
+        "O Compose constrói a imagem, cria o contêiner com os volumes e a variável e mostra a saída."
+      ],
+      "comandos": "docker compose up --build",
+      "saida": "Attaching to analise-1\nanalise-1  |        val_cargaenergiahomwmed\nanalise-1  | count              8760.000000\nanalise-1  | mean              44225.909113\n…\nanalise-1 exited with code 0",
+      "depois": [
+        "Para analisar outro subsistema, mude `SUBSISTEMA` no `compose.yaml` e rode `docker compose up` de novo."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Derrube",
+      "comandos": "docker compose down"
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Ignore o que se recria",
+      "texto": [
+        "Para versionar o projeto, crie `.gitignore`: o ambiente se recria com o `requirements.txt` e os dados se baixam de novo."
+      ],
+      "arquivo": ".gitignore",
+      "codigo": ".venv/\ncarga.csv",
+      "comandos": "git init\ngit status --short",
+      "saida": "?? .gitignore\n?? Dockerfile\n?? analise.py\n?? compose.yaml\n?? requirements.txt"
+    },
+    {
+      "so": "simplificada",
+      "titulo": "Explique e guarde",
+      "texto": [
+        "Crie `README.md` com o que o projeto faz e como rodar, e faça o commit:"
+      ],
+      "arquivo": "README.md",
+      "codigo": "# analise\n\nResumo da Curva de Carga Horária de 2025 do ONS, com pandas.\n\n## Como rodar\n\n```sh\ncurl -o carga.csv https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/curva-carga-ho/CURVA_CARGA_2025.csv\ndocker compose up --build\n```",
+      "comandos": "git add .\ngit commit -m \"Análise da curva de carga em contêiner\""
+    },
+    {
+      "so": "estendida",
+      "titulo": "Organize o repositório",
+      "texto": [
+        "Hora de versionar o projeto. Antes do primeiro commit, veja o que o Git encontra na pasta."
+      ],
+      "comandos": "git init\ngit status --short",
+      "saida": "?? .venv/\n?? Dockerfile\n?? analise.py\n?? carga.csv\n?? compose.yaml\n?? requirements.txt",
+      "depois": [
+        "`.venv/` e `carga.csv` não devem entrar: o ambiente se recria com o `requirements.txt` e os dados se baixam de novo do ONS."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Ignore o que se recria",
+      "texto": [
+        "Crie `.gitignore`:"
+      ],
+      "arquivo": ".gitignore",
+      "codigo": ".venv/\ncarga.csv"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Explique o projeto",
+      "texto": [
+        "Crie `README.md`: o que o projeto faz e como rodar. É a primeira coisa que o GitHub mostra."
+      ],
+      "arquivo": "README.md",
+      "codigo": "# analise\n\nResumo da Curva de Carga Horária de 2025 do ONS, com pandas.\n\n## Como rodar\n\n```sh\ncurl -o carga.csv https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/curva-carga-ho/CURVA_CARGA_2025.csv\ndocker compose up --build\n```"
+    },
+    {
+      "so": "estendida",
+      "titulo": "Faça o commit",
+      "comandos": "git status --short\ngit add .\ngit commit -m \"Análise da curva de carga em contêiner\"",
+      "saida": "?? .gitignore\n?? Dockerfile\n?? README.md\n?? analise.py\n?? compose.yaml\n?? requirements.txt",
+      "depois": [
+        "O repositório guarda só o que outra pessoa precisa para rodar: código, receitas e instruções. Para publicar no GitHub, siga os mesmos passos do `boas-vindas`."
+      ]
+    },
+    {
+      "so": "estendida",
+      "titulo": "Compare com o playground",
+      "texto": [
+        "O `compose.yaml` do playground é a mesma ideia, com três serviços: o `playground` é construído de um Dockerfile; `banco` e `rustfs` vêm de imagens prontas."
+      ],
+      "comandos": "cat ~/pecege-ons/playground/compose.yaml"
+    }
+  ],
+  "problemas": [
+    [
+      "`permission denied` … `docker.sock`",
+      "Seu usuário não está no grupo `docker`. Veja o passo 3 da preparação do ambiente, na aula 1."
+    ],
+    [
+      "`ensurepip is not available`",
+      "Rode `sudo apt install -y python3-venv` e crie o ambiente de novo."
+    ],
+    [
+      "`ModuleNotFoundError` com o ambiente virtual",
+      "O ambiente não está ativo: o prompt não começa com `(.venv)`. Rode `source .venv/bin/activate`."
+    ],
+    [
+      "`IsADirectoryError` … `carga.csv`",
+      "O `carga.csv` não existia quando você rodou o contêiner, e o Docker criou uma pasta com esse nome. Rode `sudo rm -r carga.csv` e baixe o arquivo de novo."
+    ],
+    [
+      "`FileNotFoundError` mesmo com `-v`",
+      "O `$PWD` é a pasta atual. Rode os comandos de dentro de `~/analise`."
+    ]
+  ],
+  "fechamento": "Leitura: [venv](https://docs.python.org/pt-br/3/library/venv.html), na documentação do Python; [o que é um contêiner](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/) e [referência do Compose](https://docs.docker.com/reference/compose-file/), na documentação do Docker."
+}

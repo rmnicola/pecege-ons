@@ -70,6 +70,10 @@ Todo `apresentacoes/<pasta>/<nome>.json` vira a página de passo a passo `aulas/
 }
 ```
 
+Num passo com `codigo` e `comandos`, o arquivo aparece antes do terminal: primeiro se escreve, depois se roda.
+
+**Versões do mesmo guia.** Com `"variantes": [{"id": "simplificada", "rotulo": "Simplificada"}, {"id": "estendida", "rotulo": "Estendida"}]`, a página ganha um seletor ao lado do título (como as abas do Starlight; mesmo mecanismo dos guias do curso AI for Business). Um passo com `"so": "<id>"` só aparece naquela versão, e a numeração se ajusta; um passo com `"variantes": {"<id>": {campos}}` troca esses campos naquela versão; `resumo` pode ser `{"<id>": texto}`; um problema com um terceiro item (o id) só aparece naquela versão. O link `<nome>/?versao=<id>` abre já numa versão. Use a simplificada para acompanhar a aula e a estendida para refazer com calma (veja `apresentacoes/2026-11-05-engenharia-de-dados/git.json`).
+
 O professor quer o mínimo de arquivos: não crie READMEs, roteiros ou cópias de segurança (o histórico do Git basta). Só a aula 1 tem página de preparação (a instalação); nas outras aulas, os alunos rodam `./preparar.sh`, que faz `git pull`, apaga o laboratório e sobe tudo do zero. Antes de publicar instruções, teste-as do zero com um clone real e um projeto Docker isolado (`COMPOSE_PROJECT_NAME=<teste>` ou `-p <teste>`; o compose fixa `name: pecege-ons-etl`, e `down -v` sem isolamento apaga os volumes reais).
 
 ## Estilo do site
