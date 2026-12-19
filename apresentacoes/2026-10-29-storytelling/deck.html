@@ -313,7 +313,7 @@
 
 <section class="slide" id="personas" data-modelo="personas" data-max-palavras="120">
   <div class="conteudo"><p class="rotulo-termo">Personas do desafio</p>
-    <div class="personas-layout"><div class="lista-p"><span class="passo marcador-passo" data-passo="1" aria-hidden="true"></span><span class="passo marcador-passo" data-passo="2" aria-hidden="true"></span></div><div class="ficha-p"></div></div>
+    <div class="personas-layout"><div class="lista-p"><span class="passo marcador-passo" data-passo="0" data-sai="1" aria-hidden="true"></span><span class="passo marcador-passo" data-passo="1" data-sai="2" aria-hidden="true"></span><span class="passo marcador-passo" data-passo="2" aria-hidden="true"></span></div><div class="ficha-p"></div></div>
     <p class="referencia">Personas fictícias · o tema é o pico de carga</p>
   </div>
 </section>
@@ -500,7 +500,8 @@
       lista.append(item);
     });
     abrir(0);
-    // A seta também passa pelas personas: cada passo do slide abre a ficha seguinte.
+    // A seta também passa pelas personas: cada passo do slide abre a ficha seguinte. Os marcadores
+    // saem a cada passo (data-sai) para o PDF ter uma página por persona.
     new MutationObserver(() => abrir(Math.min(Number(slide.dataset.estado || 0), PERSONAS.length - 1)))
       .observe(slide, { attributes:true, attributeFilter:['data-estado'] });
   });

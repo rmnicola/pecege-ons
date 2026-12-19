@@ -27,6 +27,7 @@ print(carga.head())
 # Tire os espaços e passe para maiúsculas.
 #     str.strip  https://pandas.pydata.org/docs/reference/api/pandas.Series.str.strip.html
 #     str.upper  https://pandas.pydata.org/docs/reference/api/pandas.Series.str.upper.html
+
 carga["id_subsistema"] = carga["id_subsistema"]  # troque
 print("Passo 1, códigos:", carga["id_subsistema"].unique())
 
@@ -37,15 +38,17 @@ print("Passo 1, códigos:", carga["id_subsistema"].unique())
 # o que não for número fica vazio.
 #     str.replace    https://pandas.pydata.org/docs/reference/api/pandas.Series.str.replace.html
 #     pd.to_numeric  https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html
-carga["carga_mwmed"] = carga["carga_mwmed"]  # troque
-print("Passo 2, tipo da carga:", carga["carga_mwmed"].dtype)  # o certo é float64
+
+# carga["carga_mwmed"] = carga["carga_mwmed"]  # troque
+# print("Passo 2, tipo da carga:", carga["carga_mwmed"].dtype)  # o certo é float64
 
 
 # Passo 3. Duplicidade
 # Algumas linhas vieram repetidas, idênticas. Deixe uma de cada.
 #     drop_duplicates  https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html
-carga = carga  # troque
-print("Passo 3, linhas repetidas:", carga.duplicated().sum())  # o certo é 0
+
+# carga = carga  # troque
+# print("Passo 3, linhas repetidas:", carga.duplicated().sum())  # o certo é 0
 
 
 # Passo 4. Outlier
@@ -57,10 +60,11 @@ print("Passo 3, linhas repetidas:", carga.duplicated().sum())  # o certo é 0
 #     std    https://pandas.pydata.org/docs/reference/api/pandas.Series.std.html
 #     abs    https://pandas.pydata.org/docs/reference/api/pandas.Series.abs.html
 #     where  https://pandas.pydata.org/docs/reference/api/pandas.Series.where.html
-z = 0  # troque
-carga["carga_mwmed"] = carga["carga_mwmed"]  # troque
-print("Passo 4, maior carga por subsistema:")
-print(carga.groupby("id_subsistema")["carga_mwmed"].max())
+
+# z = 0  # troque
+# carga["carga_mwmed"] = carga["carga_mwmed"]  # troque
+# print("Passo 4, maior carga por subsistema:")
+# print(carga.groupby("id_subsistema")["carga_mwmed"].max())
 
 
 # Passo 5. Dados faltantes
@@ -69,10 +73,11 @@ print(carga.groupby("id_subsistema")["carga_mwmed"].max())
 # (um valor entre a hora anterior e a seguinte).
 #     isna         https://pandas.pydata.org/docs/reference/api/pandas.Series.isna.html
 #     interpolate  https://pandas.pydata.org/docs/reference/api/pandas.Series.interpolate.html
-carga["carga_imputada"] = False  # troque
-carga["carga_mwmed"] = carga["carga_mwmed"]  # troque
-print("Passo 5, cargas vazias:", carga["carga_mwmed"].isna().sum())  # o certo é 0
-print("Passo 5, horas preenchidas:", carga["carga_imputada"].sum())
+
+# carga["carga_imputada"] = False  # troque
+# carga["carga_mwmed"] = carga["carga_mwmed"]  # troque
+# print("Passo 5, cargas vazias:", carga["carga_mwmed"].isna().sum())  # o certo é 0
+# print("Passo 5, horas preenchidas:", carga["carga_imputada"].sum())
 
 
 # Passo 6. Carregar no armazenamento S3
@@ -80,6 +85,7 @@ print("Passo 5, horas preenchidas:", carga["carga_imputada"].sum())
 # Depois, tire o # das duas últimas linhas: elas gravam a carga em Parquet e enviam o arquivo.
 # Confira no console: http://localhost:9001/rustfs/console/ (usuário ons_lab, senha ons_lab_s3)
 #     to_parquet  https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_parquet.html
-print("Passo 6,", len(carga), "linhas")
+
+# print("Passo 6,", len(carga), "linhas")
 # carga.to_parquet("saida/carga_limpa.parquet", index=False)
 # enviar_para_s3("saida/carga_limpa.parquet", "carga/carga_limpa.parquet")

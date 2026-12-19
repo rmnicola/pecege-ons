@@ -20,7 +20,7 @@ services:
       PGUSER: ons_lab
       PGPASSWORD: ons_lab
       PGDATABASE: curva
-      S3_ENDPOINT: http://rustfs:9000
+      S3_ENDPOINT: http://rustfs:9002
       S3_ACCESS_KEY: ons_lab
       S3_SECRET_KEY: ons_lab_s3
       S3_BUCKET: aula2
@@ -54,7 +54,7 @@ services:
       RUSTFS_SECRET_KEY: ons_lab_s3
       RUSTFS_CONSOLE_ENABLE: "true"
     ports:
-      - "127.0.0.1:${RUSTFS_CONSOLE_PORT:-9001}:9001"
+      - "127.0.0.1:${RUSTFS_CONSOLE_PORT:-9002}:9002"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9000/health"]
       interval: 2s
